@@ -9,7 +9,7 @@ export default defineConfig({
     },
   },
   test: {
-    // 目前僅驗證同步元件的伺服器渲染輸出，無須額外的瀏覽器模擬環境。
+    // 資料驗證、API、Store 與同步元件測試皆不需要額外的瀏覽器模擬環境。
     environment: "node",
     include: ["src/tests/**/*.test.{ts,tsx}"],
   },
