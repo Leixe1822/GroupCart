@@ -1,6 +1,6 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+# 忽略檔案的設定說明：https://help.github.com/articles/ignoring-files/
 
-# dependencies
+# 套件相依項目
 /node_modules
 /.pnp
 .pnp.*
@@ -10,32 +10,32 @@
 !.yarn/releases
 !.yarn/versions
 
-# testing
+# 測試產物
 /coverage
 
-# next.js
+# Next.js 產物
 /.next/
 /out/
 
-# production
+# 正式建置產物
 /build
 
-# misc
+# 其他檔案
 .DS_Store
 *.pem
 
-# debug
+# 除錯紀錄
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
+# 環境變數檔案（如有需要，可另行設定納入版本控制）
 .env*
 
-# vercel
+# Vercel 設定
 .vercel
 
-# typescript
+# TypeScript 產物
 *.tsbuildinfo
 next-env.d.ts

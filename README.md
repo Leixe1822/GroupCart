@@ -1,6 +1,6 @@
 # GroupCart — 智慧共享購物平台
 
-目前僅建立專案基礎架構與頁面 placeholder，尚未實作團購商業邏輯。
+目前僅建立專案基礎架構與頁面預留內容，尚未實作團購商業邏輯。
 
 ## 開發與驗證
 
@@ -20,7 +20,7 @@
 - `src/store`：預留 Zustand 狀態管理。
 - `src/types`：預留共用資料型別。
 - `src/lib`：預留純函式、驗證與共用工具。
-- `src/services`：預留資料存取介面，後續接入 Mock API / LocalStorage。
+- `src/services`：預留資料存取介面，後續串接 Mock API / LocalStorage。
 - `src/mocks`：預留模擬資料與 API 實作。
 - `src/theme`：MUI 主題，目前使用預設值，尚未決定最終視覺設計。
 - `src/tests`：Vitest 測試。
@@ -37,6 +37,6 @@ Client Providers 集中管理 MUI ThemeProvider、CssBaseline 與
 `@mui/material-nextjs/v16-appRouter` 樣式快取，支援伺服器串流樣式注入。
 全域重設交由 CssBaseline 處理，不使用 Tailwind 或預設範本 CSS。
 
-Vitest 使用 Node 環境與 React 伺服器渲染測試同步 placeholder 元件，
+Vitest 使用 Node 環境與 React 伺服器渲染測試同步的預留內容元件，
 確認 TSX 與 `@/` 路徑別名正常。不涵蓋瀏覽器互動或非同步 Server Component；
 後續若需要 DOM 測試，再評估相關工具。

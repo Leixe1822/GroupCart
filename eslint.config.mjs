@@ -5,9 +5,9 @@ import nextTs from "eslint-config-next/typescript";
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
-  // Override default ignores of eslint-config-next.
+  // 明確設定忽略範圍，避免檢查建置產物及自動產生的型別檔案。
   globalIgnores([
-    // Default ignores of eslint-config-next:
+    // 保留 eslint-config-next 的預設忽略項目。
     ".next/**",
     "out/**",
     "build/**",
