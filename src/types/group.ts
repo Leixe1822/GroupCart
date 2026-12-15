@@ -49,6 +49,8 @@ export interface Group {
   shippingFee: number;
   /** 省略時依商品金額比例分攤，與既有資料相容。 */
   shippingAllocation?: ShippingAllocation;
+  /** 商品照片（data URL），最多 5 張，第一張當封面；省略代表沒有照片。 */
+  images?: string[];
 }
 
 export interface OrderItem {

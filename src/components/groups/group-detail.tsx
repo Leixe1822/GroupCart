@@ -5,6 +5,7 @@
  */
 
 import { useState } from "react";
+import Image from "next/image";
 import { Alert, Box, Button, Typography } from "@mui/material";
 import RouteButton from "@/components/route-button";
 import ListRow from "@/components/shared/list-row";
@@ -51,6 +52,14 @@ export default function GroupDetail({ id }: { id: string }) {
       sum + Math.round((product.bundlePrice * quantities[product.id]) / product.unitsPerBundle),
     0,
   );
+  // 目前身分在這個商品已認購的件數（取消的訂單不算）
+  const getMyQuantity = (productId: string) =>
+    myOrders
+      .filter((order) => order.status !== "cancelled")
+      .flatMap((order) => order.items)
+      .filter((item) => item.productId === productId)
+      .reduce((sum, item) => sum + item.quantity, 0);
+
   const getEditingQuantity = (productId: string) =>
     editingOrder?.items.find((item) => item.productId === productId)?.quantity ?? 0;
 
@@ -89,6 +98,40 @@ export default function GroupDetail({ id }: { id: string }) {
           {getGroupStatusLabel(group, new Date())}
         </StatusTag>
       </Box>
+      {/* 團購發起人上傳的商品照片 */}
+      {group.images && group.images.length > 0 && (
+        <Box
+          sx={{
+            display: "grid",
+            gap: "10px",
+            mt: "20px",
+            gridTemplateColumns: "repeat(auto-fill, minmax(140px, 1fr))",
+          }}
+        >
+          {group.images.map((image, index) => (
+            <Box
+              key={`${index}-${image.slice(-12)}`}
+              sx={{
+                position: "relative",
+                aspectRatio: "1 / 1",
+                borderRadius: "10px",
+                overflow: "hidden",
+                border: 1,
+                borderColor: "divider",
+              }}
+            >
+              <Image
+                src={image}
+                alt={`${group.name}商品照片 ${index + 1}`}
+                fill
+                unoptimized
+                style={{ objectFit: "cover" }}
+              />
+            </Box>
+          ))}
+        </Box>
+      )}
+
       {error && (
         <Alert severity="error" sx={{ mt: "14px" }}>
           {error}
@@ -153,6 +196,8 @@ export default function GroupDetail({ id }: { id: string }) {
               <BundleProgress
                 claimed={subscribedQuantity}
                 capacity={capacity}
+                mine={getMyQuantity(product.id)}
+                unitsPerBundle={product.unitsPerBundle}
                 label={`${product.name}認購進度`}
               />
             </Box>

@@ -24,29 +24,44 @@ interface GroupCardProps {
 
 export default function GroupCard({ group, orders, now }: GroupCardProps) {
   const isOpen = isGroupAcceptingOrders(group, now);
+  const coverImage = group.images?.[0];
 
   return (
     <Panel component="article" sx={{ display: "flex", flexDirection: "column" }}>
+      {/* 有上傳照片就用第一張當封面，否則顯示購物袋示意圖 */}
       <Box
         sx={{
+          position: "relative",
+          overflow: "hidden",
           bgcolor: "accent.main",
           borderRadius: "10px",
           height: 110,
-          p: "14px",
+          p: coverImage ? 0 : "14px",
           display: "grid",
           placeItems: "center",
         }}
       >
-        <Image
-          src="/images/hero/shopping-bag.png"
-          alt="團購商品示意：GroupCart 購物袋"
-          width={419}
-          height={452}
-          unoptimized
-          style={{ width: "auto", height: 82 }}
-        />
+        {coverImage ? (
+          <Image
+            src={coverImage}
+            alt={`${group.name}商品照片`}
+            fill
+            unoptimized
+            style={{ objectFit: "cover" }}
+          />
+        ) : (
+          <Image
+            src="/images/hero/shopping-bag.png"
+            alt="團購商品示意：GroupCart 購物袋"
+            width={419}
+            height={452}
+            unoptimized
+            style={{ width: "auto", height: 82 }}
+          />
+        )}
       </Box>
-      <Box sx={{ mb: "15px" }}>
+
+      <Box sx={{ mt: "14px", mb: "15px" }}>
         <StatusTag tone={isOpen ? "success" : "neutral"}>
           {isOpen ? "開放參團" : getGroupStatusLabel(group, now)}
         </StatusTag>

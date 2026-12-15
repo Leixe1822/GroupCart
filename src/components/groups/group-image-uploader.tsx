@@ -1,0 +1,169 @@
+"use client";
+
+/**
+ * 建立團購時上傳商品照片：最多 5 張，可預覽與移除，第一張當作封面。
+ */
+
+import { useState } from "react";
+import Image from "next/image";
+import { Alert, Box, Button, IconButton, Typography } from "@mui/material";
+import AddPhotoAlternateRounded from "@mui/icons-material/AddPhotoAlternateRounded";
+import CloseRounded from "@mui/icons-material/CloseRounded";
+import {
+  ALLOWED_IMAGE_TYPES,
+  getImageFileError,
+  MAX_GROUP_IMAGES,
+  readImageAsDataUrl,
+} from "@/lib/groupImages";
+
+const THUMBNAIL_SIZE = 96;
+
+export default function GroupImageUploader({
+  images,
+  onChange,
+}: {
+  images: string[];
+  onChange: (images: string[]) => void;
+}) {
+  const [message, setMessage] = useState("");
+
+  const remainingSlots = MAX_GROUP_IMAGES - images.length;
+  const isFull = remainingSlots <= 0;
+
+  /** 檢查並讀取選到的檔案；不合格或超過上限的檔案會略過，並告訴使用者原因。 */
+  async function addFiles(fileList: FileList | null) {
+    if (!fileList) return;
+
+    const files = Array.from(fileList);
+    const errors: string[] = [];
+
+    if (files.length > remainingSlots) {
+      errors.push(`最多 ${MAX_GROUP_IMAGES} 張，已略過多出的 ${files.length - remainingSlots} 張`);
+    }
+
+    const validFiles = files.slice(0, remainingSlots).filter((file) => {
+      const fileError = getImageFileError(file);
+      if (fileError) errors.push(`${file.name}：${fileError}`);
+
+      return fileError === null;
+    });
+
+    try {
+      const dataUrls = await Promise.all(validFiles.map(readImageAsDataUrl));
+      onChange([...images, ...dataUrls]);
+    } catch (error) {
+      errors.push(error instanceof Error ? error.message : "圖片讀取失敗");
+    }
+
+    setMessage(errors.join("；"));
+  }
+
+  function removeImage(index: number) {
+    onChange(images.filter((_, imageIndex) => imageIndex !== index));
+    setMessage("");
+  }
+
+  return (
+    <Box>
+      <Box sx={{ display: "flex", flexWrap: "wrap", gap: "10px", alignItems: "center" }}>
+        {images.map((image, index) => (
+          <Box
+            key={`${index}-${image.slice(-12)}`}
+            sx={{
+              position: "relative",
+              width: THUMBNAIL_SIZE,
+              height: THUMBNAIL_SIZE,
+              borderRadius: "10px",
+              overflow: "hidden",
+              border: 1,
+              borderColor: "divider",
+            }}
+          >
+            <Image
+              src={image}
+              alt={`商品照片 ${index + 1}`}
+              fill
+              unoptimized
+              style={{ objectFit: "cover" }}
+            />
+
+            {index === 0 && (
+              <Box
+                component="span"
+                sx={{
+                  position: "absolute",
+                  left: 6,
+                  bottom: 6,
+                  px: "6px",
+                  borderRadius: "6px",
+                  fontSize: 12,
+                  bgcolor: "rgba(0, 0, 0, 0.6)",
+                  color: "#fff",
+                }}
+              >
+                封面
+              </Box>
+            )}
+
+            <IconButton
+              size="small"
+              aria-label={`移除第 ${index + 1} 張照片`}
+              onClick={() => removeImage(index)}
+              sx={{
+                position: "absolute",
+                top: 4,
+                right: 4,
+                width: 28,
+                height: 28,
+                minWidth: 28,
+                minHeight: 28,
+                bgcolor: "rgba(255, 255, 255, 0.9)",
+                "&:hover": { bgcolor: "#fff" },
+              }}
+            >
+              <CloseRounded fontSize="small" />
+            </IconButton>
+          </Box>
+        ))}
+
+        <Button
+          component="label"
+          variant="outlined"
+          disabled={isFull}
+          startIcon={<AddPhotoAlternateRounded />}
+          sx={{
+            height: THUMBNAIL_SIZE,
+            minWidth: THUMBNAIL_SIZE,
+            flexDirection: "column",
+            gap: "4px",
+            // MUI 預設 icon 有左右 margin，直排時會偏左，這裡歸零才會置中
+            "& .MuiButton-startIcon": { m: 0 },
+          }}
+        >
+          {isFull ? "已達上限" : "新增照片"}
+          <input
+            hidden
+            type="file"
+            multiple
+            accept={ALLOWED_IMAGE_TYPES.join(",")}
+            onChange={(event) => {
+              void addFiles(event.target.files);
+              // 清空選取，讓使用者移除後能再選同一個檔案
+              event.target.value = "";
+            }}
+          />
+        </Button>
+      </Box>
+
+      <Typography variant="caption" color="textSecondary" component="p" sx={{ mt: "8px" }}>
+        {images.length}／{MAX_GROUP_IMAGES} 張・JPG、PNG 或 WebP，每張 2 MB 以內，第一張為封面
+      </Typography>
+
+      {message && (
+        <Alert severity="warning" sx={{ mt: "8px" }} onClose={() => setMessage("")}>
+          {message}
+        </Alert>
+      )}
+    </Box>
+  );
+}

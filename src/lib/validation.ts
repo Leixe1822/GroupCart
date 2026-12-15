@@ -3,6 +3,7 @@
  */
 
 import { z } from "zod";
+import { MAX_GROUP_IMAGES, MAX_IMAGE_BYTES } from "./groupImages";
 
 // 保留既有匯入入口，實作依格式驗證與業務驗證分檔。
 export { assertGroupOpen, validateOrderBusiness } from "./orderValidation";
@@ -113,6 +114,17 @@ export const pricingRuleSchema = z.discriminatedUnion(
 );
 
 /** 建立團購的輸入格式，另外檢查商品與優惠規則不重複。 */
+// 只接受 JPG／PNG／WebP 的 base64 data URL：擋掉 SVG、外部網址與 javascript: 等可能執行程式碼的內容
+const IMAGE_DATA_URL_PATTERN = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/;
+
+// base64 編碼後的長度約為原檔的 4/3 倍，另外保留開頭格式字串的空間
+const MAX_IMAGE_DATA_URL_LENGTH = Math.ceil((MAX_IMAGE_BYTES * 4) / 3) + 64;
+
+const groupImageSchema = z
+  .string({ error: "圖片格式不正確" })
+  .max(MAX_IMAGE_DATA_URL_LENGTH, "每張圖片不可超過 2 MB")
+  .regex(IMAGE_DATA_URL_PATTERN, "只接受 JPG、PNG 或 WebP 圖片");
+
 export const createGroupSchema = z
   .object(
     {
@@ -127,6 +139,10 @@ export const createGroupSchema = z
       pricingRules: z.array(pricingRuleSchema, { error: "優惠規則必須是陣列" }),
       shippingFee: moneySchema,
       shippingAllocation: z.enum(["ratio", "equal"], { error: "運費分攤方式無效" }).optional(),
+      images: z
+        .array(groupImageSchema, { error: "圖片清單必須是陣列" })
+        .max(MAX_GROUP_IMAGES, `最多上傳 ${MAX_GROUP_IMAGES} 張照片`)
+        .optional(),
     },
     objectValidationError,
   )

@@ -164,10 +164,18 @@ test("日常建立流程第三步為確認，不要求優惠或成團門檻", ()
   expect(html).not.toContain("免運門檻");
 });
 
-test("團購第三步提供免運、折扣與分攤設定", () => {
+test("團購第三步預設不顯示優惠欄位，需要時再開啟", () => {
   const html = render(<CreateGroupWizard initialStep={2} />);
-  for (const text of ["免運門檻", "未達門檻運費", "滿額折扣門檻", "折扣金額", "運費分攤方式"])
-    expect(html).toContain(text);
+  expect(html).toContain("這次有滿額免運、滿額折扣或運費要分攤");
+  for (const text of ["未達門檻運費", "滿額折扣門檻", "運費分攤方式"])
+    expect(html).not.toContain(text);
+});
+
+test("團購商品預設為一般商品，只需填單價", () => {
+  const html = render(<CreateGroupWizard initialStep={1} />);
+  expect(html).toContain("單價 *");
+  expect(html).toContain("數量上限（件）");
+  expect(html).not.toContain("整組優惠價");
 });
 
 test("參與者點餐帶入發起人預設值並即時計價", () => {
