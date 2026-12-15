@@ -6,16 +6,16 @@
 
 ## 技術棧
 
-| 類別       | 工具                               | 用途                           |
-| ---------- | ---------------------------------- | ------------------------------ |
-| 框架       | Next.js 16（App Router）、React 19 | 路由、Server／Client Component |
-| 語言       | TypeScript（strict）               | 型別檢查                       |
-| UI         | MUI 9、Emotion                     | 元件與主題樣式                 |
-| 狀態管理   | Zustand 5                          | 訂單、團購與範本的全域狀態     |
-| 資料驗證   | Zod 4                              | 表單輸入與資料格式驗證         |
-| 測試       | Vitest 5                           | 商業邏輯與元件測試             |
-| 程式碼品質 | ESLint 9、Prettier 3               | 語法檢查、自動排版             |
-| 資料儲存   | localStorage（模擬）               | 日常訂單與菜單範本             |
+| 類別 | 工具 | 用途 |
+| --- | --- | --- |
+| 框架 | Next.js 16（App Router）、React 19 | 路由、Server／Client Component |
+| 語言 | TypeScript（strict） | 型別檢查 |
+| UI | MUI 9、Emotion | 元件與主題樣式 |
+| 狀態管理 | Zustand 5 | 訂單、團購與範本的全域狀態 |
+| 資料驗證 | Zod 4 | 表單輸入與資料格式驗證 |
+| 測試 | Vitest 5 | 商業邏輯與元件測試 |
+| 程式碼品質 | ESLint 9、Prettier 3 | 語法檢查、自動排版 |
+| 資料儲存 | localStorage（模擬） | 日常訂單與菜單範本 |
 
 ## 快速開始
 
@@ -24,14 +24,14 @@ npm install
 npm run dev        # 開發伺服器 http://localhost:3000
 ```
 
-| 指令                   | 用途                |
-| ---------------------- | ------------------- |
-| `npm run lint`         | ESLint 檢查         |
-| `npm run typecheck`    | TypeScript 型別檢查 |
-| `npm test`             | 執行測試            |
-| `npm run build`        | 正式建置            |
-| `npm run format`       | Prettier 自動排版   |
-| `npm run format:check` | 只檢查排版，不修改  |
+| 指令 | 用途 |
+| --- | --- |
+| `npm run lint` | ESLint 檢查 |
+| `npm run typecheck` | TypeScript 型別檢查 |
+| `npm test` | 執行測試 |
+| `npm run build` | 正式建置 |
+| `npm run format` | Prettier 自動排版 |
+| `npm run format:check` | 只檢查排版，不修改 |
 
 ## 主要功能
 
@@ -50,23 +50,23 @@ npm run dev        # 開發伺服器 http://localhost:3000
 
 ## 路由
 
-| 路由                      | 頁面                       |
-| ------------------------- | -------------------------- |
-| `/`                       | 首頁                       |
-| `/orders`                 | 我的訂單                   |
-| `/orders/create`          | 選擇訂購模式               |
-| `/orders/create/daily`    | 建立日常訂單               |
-| `/orders/[id]`            | 點餐                       |
-| `/orders/manage`          | 選擇要管理的訂單           |
-| `/orders/[id]/manage`     | 管理單筆訂單               |
-| `/history`                | 歷史紀錄                   |
-| `/groups`                 | 團購列表                   |
-| `/groups/create`          | 建立團購                   |
-| `/groups/[id]`            | 團購詳細                   |
-| `/groups/[id]/settlement` | 團購結算試算               |
-| `/groups/calculator`      | 優惠試算                   |
-| `/groups/split`           | 組合商品拆分               |
-| `/design-system`          | 品牌視覺規範（不在導覽中） |
+| 路由 | 頁面 |
+| --- | --- |
+| `/` | 首頁 |
+| `/orders` | 我的訂單 |
+| `/orders/create` | 選擇訂購模式 |
+| `/orders/create/daily` | 建立日常訂單 |
+| `/orders/[id]` | 點餐 |
+| `/orders/manage` | 選擇要管理的訂單 |
+| `/orders/[id]/manage` | 管理單筆訂單 |
+| `/history` | 歷史紀錄 |
+| `/groups` | 團購列表 |
+| `/groups/create` | 建立團購 |
+| `/groups/[id]` | 團購詳細 |
+| `/groups/[id]/settlement` | 團購結算試算 |
+| `/groups/calculator` | 優惠試算 |
+| `/groups/split` | 組合商品拆分 |
+| `/design-system` | 品牌視覺規範（不在導覽中） |
 
 ## 專案結構
 

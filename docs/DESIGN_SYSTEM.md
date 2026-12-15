@@ -10,24 +10,24 @@
 
 所有品牌設定集中於 `src/theme/theme.ts`，頁面優先使用 `sx` 的語意 Token（例如 `bgcolor: "accent.main"`、`color: "primary.dark"`），需要複合樣式時透過 `useTheme()` 讀取。
 
-| Token                             | 色碼／用途                                                 |
-| --------------------------------- | ---------------------------------------------------------- |
-| `palette.primary.main`            | `#E94C35`，品牌識別與裝飾                                  |
-| `palette.primary.dark`            | `#B83222`，主要按鈕、文字連結與價格                        |
-| `palette.primary.contrastText`    | `#171717`，番茄紅底專用文字色                              |
-| `palette.secondary.main`          | `#75B9E3`，次要按鈕與優惠進度                              |
-| `palette.accent.main`             | `#C5E3F5`，資訊區塊與主視覺                                |
-| `palette.background.default`      | `#FFF9F0`，奶油白頁面背景                                  |
-| `palette.background.paper`        | `#FFFFFF`，商品卡片與表單                                  |
-| `palette.text.primary`／`divider` | `#292929`，主要文字與邊框                                  |
-| `palette.text.secondary`          | `#666666`，輔助文字                                        |
-| `palette.success.main`            | `#276344`，成功                                            |
-| `palette.warning.main`            | `#805000`，警示                                            |
-| `palette.error.main`              | `#B42332`，錯誤                                            |
-| `palette.info.main`               | `#245D7D`，資訊與焦點外框                                  |
-| `palette.action`                  | 懸停、選取、焦點、停用文字與停用背景；停用背景為 `#DDD8D0` |
-| `brand.hardShadow`                | 炭黑色、向右下偏移 4px 的硬陰影                            |
-| `brand.focusRing`                 | 3px 深天空藍焦點外框，另留 3px 間距                        |
+| Token | 色碼／用途 |
+| --- | --- |
+| `palette.primary.main` | `#E94C35`，品牌識別與裝飾 |
+| `palette.primary.dark` | `#B83222`，主要按鈕、文字連結與價格 |
+| `palette.primary.contrastText` | `#171717`，番茄紅底專用文字色 |
+| `palette.secondary.main` | `#75B9E3`，次要按鈕與優惠進度 |
+| `palette.accent.main` | `#C5E3F5`，資訊區塊與主視覺 |
+| `palette.background.default` | `#FFF9F0`，奶油白頁面背景 |
+| `palette.background.paper` | `#FFFFFF`，商品卡片與表單 |
+| `palette.text.primary`／`divider` | `#292929`，主要文字與邊框 |
+| `palette.text.secondary` | `#666666`，輔助文字 |
+| `palette.success.main` | `#276344`，成功 |
+| `palette.warning.main` | `#805000`，警示 |
+| `palette.error.main` | `#B42332`，錯誤 |
+| `palette.info.main` | `#245D7D`，資訊與焦點外框 |
+| `palette.action` | 懸停、選取、焦點、停用文字與停用背景；停用背景為 `#DDD8D0` |
+| `brand.hardShadow` | 炭黑色、向右下偏移 4px 的硬陰影 |
+| `brand.focusRing` | 3px 深天空藍焦點外框，另留 3px 間距 |
 
 主要按鈕使用深番茄紅底與白字，懸停色為主題集中設定的 `#A12B1D`。品牌番茄紅不直接搭配白色小字，也不搭配一般炭黑小字。
 
@@ -44,33 +44,33 @@
 
 透過 Theme 的 `defaultProps` 與 `styleOverrides` 統一設定，沒有為 MUI 元件額外建立包裝元件。
 
-| 元件                     | 共用設定                                                                                              |
-| ------------------------ | ----------------------------------------------------------------------------------------------------- |
-| Button、IconButton       | 膠囊按鈕、觸控範圍、懸停、鍵盤焦點、停用狀態；主要按鈕使用可讀的深紅白字                              |
-| Card、Paper              | 白色表面、圓角與外框；Card 使用硬陰影，Paper 預設無陰影                                               |
-| Chip                     | 粗體、狀態文字、圖示與邊框；可點擊標籤保留觸控高度                                                    |
-| TextField、OutlinedInput | 預設滿寬、白色背景、標籤、錯誤邊框、焦點外框與停用背景                                                |
-| LinearProgress           | 天空藍填色、淺藍軌道、無邊框與陰影的純色膠囊形，數值更新使用 350ms 過渡；展示頁另提供數字及可存取名稱 |
-| Dialog                   | 深色邊框、硬陰影、適應窄螢幕寬度，保留 MUI 焦點管理與 Escape 關閉行為                                 |
-| Alert                    | 白色外框樣式、狀態圖示與繁體中文說明                                                                  |
-| Tooltip、Divider         | 深色提示框與分隔線                                                                                    |
+| 元件 | 共用設定 |
+| --- | --- |
+| Button、IconButton | 膠囊按鈕、觸控範圍、懸停、鍵盤焦點、停用狀態；主要按鈕使用可讀的深紅白字 |
+| Card、Paper | 白色表面、圓角與外框；Card 使用硬陰影，Paper 預設無陰影 |
+| Chip | 粗體、狀態文字、圖示與邊框；可點擊標籤保留觸控高度 |
+| TextField、OutlinedInput | 預設滿寬、白色背景、標籤、錯誤邊框、焦點外框與停用背景 |
+| LinearProgress | 天空藍填色、淺藍軌道、無邊框與陰影的純色膠囊形，數值更新使用 350ms 過渡；展示頁另提供數字及可存取名稱 |
+| Dialog | 深色邊框、硬陰影、適應窄螢幕寬度，保留 MUI 焦點管理與 Escape 關閉行為 |
+| Alert | 白色外框樣式、狀態圖示與繁體中文說明 |
+| Tooltip、Divider | 深色提示框與分隔線 |
 
 ## 原團購動畫與素材限制
 
 ### 動畫規格
 
-| 圖層         | 動畫                                 | 週期／延遲      |
-| ------------ | ------------------------------------ | --------------- |
-| background   | 靜止                                 | 無              |
-| group-card   | 上下浮動 4px                         | 5 秒／0 秒      |
-| milk         | 左右旋轉 3 度                        | 6.8 秒／-1.4 秒 |
-| snack        | 上下浮動 5px                         | 5.8 秒／-2.1 秒 |
-| saving-badge | 旋轉 2 度、縮放至 1.025              | 7.4 秒／-0.8 秒 |
-| shopping-bag | 左右搖晃 1.5 度                      | 8 秒／-3 秒     |
-| tomato       | 間歇彈跳，最高 4px                   | 6.4 秒／-2.5 秒 |
-| members      | 上下浮動 3px                         | 7 秒／-1.8 秒   |
-| sparkles     | 透明度在 0.6 至 1 間緩慢變化         | 5.4 秒／-0.6 秒 |
-| shadow       | 配合主卡片縮放至 0.96、透明度至 0.85 | 5 秒／0 秒      |
+| 圖層 | 動畫 | 週期／延遲 |
+| --- | --- | --- |
+| background | 靜止 | 無 |
+| group-card | 上下浮動 4px | 5 秒／0 秒 |
+| milk | 左右旋轉 3 度 | 6.8 秒／-1.4 秒 |
+| snack | 上下浮動 5px | 5.8 秒／-2.1 秒 |
+| saving-badge | 旋轉 2 度、縮放至 1.025 | 7.4 秒／-0.8 秒 |
+| shopping-bag | 左右搖晃 1.5 度 | 8 秒／-3 秒 |
+| tomato | 間歇彈跳，最高 4px | 6.4 秒／-2.5 秒 |
+| members | 上下浮動 3px | 7 秒／-1.8 秒 |
+| sparkles | 透明度在 0.6 至 1 間緩慢變化 | 5.4 秒／-0.6 秒 |
+| shadow | 配合主卡片縮放至 0.96、透明度至 0.85 | 5 秒／0 秒 |
 
 只改變 transform 與 opacity，不改變版面尺寸。減少動態效果時關閉全部動畫，保留外層構圖與自然靜止姿勢。沒有新增動畫套件。
 
