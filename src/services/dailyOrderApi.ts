@@ -41,17 +41,19 @@ export function createDailyOrderApi({
   storage,
 }: Options = {}) {
   let database: DailyOrder[] = [];
-  let isLoaded = false;
   const requests = createMockRequest<Operation>(delayMs);
 
-  /** 每次請求前：先模擬延遲，第一次使用時再從 localStorage 讀出資料。 */
+  /**
+   * 每次請求前：先模擬延遲，再從 localStorage 讀出「最新」資料。
+   * 不能只在第一次讀取：同時開兩個分頁時，另一個分頁可能已經寫入新訂單，
+   * 用舊資料存檔會把對方的訂單覆蓋掉。沒有 storage（測試）時只用記憶體。
+   */
   async function prepare(operation: Operation) {
     await requests.request(operation);
-    if (!isLoaded) {
-      const saved = storage?.read();
-      database = saved ? parseInput(dailyDatabaseSchema, JSON.parse(saved)) : [];
-      isLoaded = true;
-    }
+    if (!storage) return;
+
+    const saved = storage.read();
+    database = saved ? parseInput(dailyDatabaseSchema, JSON.parse(saved)) : [];
   }
 
   // 回傳複本，避免外部修改到內部資料
@@ -250,8 +252,8 @@ export function createDailyOrderApi({
       const order = getOrder(id);
       assertDailyHost(order, actorId);
       if (status !== "paid" && status !== "unpaid") throw new Error("付款狀態無效");
-      if (order.status === "cancelled" || order.status === "completed")
-        throw new Error("訂單已結束，無法變更付款");
+      // 「訂購完成」不等於「收款結清」：完成後仍可補登付款，只有取消的訂單不能改
+      if (order.status === "cancelled") throw new Error("訂單已取消，無法變更付款");
       const member = order.participants.find((member) => member.id === memberId);
       if (!member) throw new Error("參與者不存在");
       member.paymentStatus = status;

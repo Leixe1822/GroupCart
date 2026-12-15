@@ -151,7 +151,7 @@ describe("日常訂購金額與業務規則", () => {
     await expect(api.saveLine(id, "guest", line)).rejects.toThrow();
     await api.setStatus(id, "host", "cancelled");
     await expect(api.join(id, "other", "其他人")).rejects.toThrow();
-    await expect(api.setPayment(id, "host", "guest", "paid")).rejects.toThrow("已結束");
+    await expect(api.setPayment(id, "host", "guest", "paid")).rejects.toThrow("訂單已取消");
   });
   test("選項順序不影響彙整，不同選項與備註不會合併", async () => {
     const { api, id } = await setup();
@@ -239,6 +239,45 @@ describe("日常訂購金額與業務規則", () => {
     });
     await expect(failed.create(input, "host")).rejects.toThrow("儲存空間不足");
     expect(await failed.list("host")).toEqual([]);
+  });
+  test("兩個分頁先後建立訂單，不會互相覆蓋", async () => {
+    // 兩個 API 實例共用同一份 storage，模擬同一瀏覽器的兩個分頁
+    let saved: string | null = null;
+    const storage = {
+      read: () => saved,
+      write: (value: string) => {
+        saved = value;
+      },
+    };
+    const tabA = createDailyOrderApi({ delayMs: 0, now: () => now, storage });
+    const tabB = createDailyOrderApi({ delayMs: 0, now: () => now, storage });
+
+    // 兩個分頁都先載入過資料（此時都是空的）
+    await tabA.list("host");
+    await tabB.list("host");
+
+    const orderA = await tabA.create(input, "host");
+    const orderB = await tabB.create({ ...input, name: "B 分頁的訂單" }, "host");
+
+    const reloaded = createDailyOrderApi({ delayMs: 0, now: () => now, storage });
+    const ids = (await reloaded.list("host")).map((order) => order.id);
+    expect(ids).toEqual([orderA.id, orderB.id]);
+  });
+  test("訂單完成後仍可補登付款，取消的訂單不行", async () => {
+    const { api, id, setTime } = await setup();
+    await api.saveLine(id, "guest", line);
+    await api.setStatus(id, "host", "closed");
+    await api.setStatus(id, "host", "completed");
+    setTime(new Date(now.getTime() + 1));
+
+    const paid = await api.setPayment(id, "host", "guest", "paid");
+    expect(paid.participants[0].paymentStatus).toBe("paid");
+
+    const cancelled = await api.create(input, "host");
+    await api.setStatus(cancelled.id, "host", "cancelled");
+    await expect(api.setPayment(cancelled.id, "host", "host", "paid")).rejects.toThrow(
+      "訂單已取消",
+    );
   });
   test("寫入操作回傳值不能污染 API 資料", async () => {
     const { api, id } = await setup();

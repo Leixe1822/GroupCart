@@ -14,6 +14,8 @@ interface HeroLayoutProps {
   illustration: ReactNode;
   /** 兩套插畫各自保留定稿尺寸。 */
   illustrationMaxWidth: number;
+  /** 桌面版上方留白（px）；首頁主視覺稍微往下移時使用。 */
+  desktopTopSpacing?: number;
 }
 
 export default function HeroLayout({
@@ -24,6 +26,7 @@ export default function HeroLayout({
   actions,
   illustration,
   illustrationMaxWidth,
+  desktopTopSpacing = 22,
 }: HeroLayoutProps) {
   return (
     <Box
@@ -35,7 +38,7 @@ export default function HeroLayout({
         minWidth: 0,
         gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "45% 55%" },
         minHeight: { md: 465 },
-        pt: { xs: "28px", md: "22px" },
+        pt: { xs: "28px", md: `${desktopTopSpacing}px` },
         pb: "28px",
       }}
     >

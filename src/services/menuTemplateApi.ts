@@ -26,9 +26,9 @@ export function createMenuTemplateApi({ delayMs = 200, storage }: Options = {}) 
   let database: MenuTemplate[] | null = null;
   const requests = createMockRequest<"list" | "save" | "remove">(delayMs);
 
-  /** 第一次使用時從 localStorage 讀出範本。 */
+  /** 讀出範本：有 storage 時每次都讀最新資料，避免多分頁互相覆蓋。 */
   function load(): MenuTemplate[] {
-    if (database) return database;
+    if (database && !storage) return database;
     const saved = storage?.read();
     database = saved ? parseInput(templateDatabaseSchema, JSON.parse(saved)) : [];
 

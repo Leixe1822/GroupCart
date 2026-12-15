@@ -102,7 +102,7 @@ export default function OrderManagement({ id }: { id: string }) {
           <OrderDashboard
             order={order}
             isLoading={isLoading}
-            canChangePayment={!isEnded}
+            canChangePayment={status !== "cancelled"}
             onPaymentChange={(memberId, payment) => void setPayment(id, memberId, payment)}
           />
           <Box sx={{ ...actionRowStyle, mt: "30px" }}>

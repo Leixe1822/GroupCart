@@ -155,6 +155,16 @@ export function CreateGroupWizard({ initialStep = 0 }: { initialStep?: number })
     );
   }
 
+  // 移除商品：只刪商品本身和它的組合標記。
+  // 不能呼叫 toggleBundle，它會用移除前的清單再更新一次，把商品寫回來。
+  function removeProduct(id: string) {
+    setProducts(products.filter((product) => product.id !== id));
+
+    const next = new Set(bundleIds);
+    next.delete(id);
+    setBundleIds(next);
+  }
+
   // 關閉優惠時清空所有優惠欄位，避免送出看不到的設定
   function toggleDiscount(isOn: boolean) {
     setHasDiscount(isOn);
@@ -333,10 +343,7 @@ export function CreateGroupWizard({ initialStep = 0 }: { initialStep?: number })
                     sx={{ mb: "18px" }}
                     disabled={products.length === 1}
                     aria-label={`移除商品 ${index + 1}`}
-                    onClick={() => {
-                      setProducts(products.filter((item) => item.id !== product.id));
-                      toggleBundle(product, false);
-                    }}
+                    onClick={() => removeProduct(product.id)}
                   >
                     移除
                   </Button>
