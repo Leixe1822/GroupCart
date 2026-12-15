@@ -127,37 +127,39 @@ export default function OrderManagement({ id }: { id: string }) {
               前往參與訂購
             </RouteButton>
             <ReopenOrderButton orderId={id} />
+
+            {/* 訂單還沒結束時，截止／完成與取消按鈕接在同一列 */}
+            {!isEnded && (
+              <>
+                {status === "open" ? (
+                  <Button
+                    variant="contained"
+                    disabled={isLoading}
+                    onClick={() => void setStatus(id, "closed")}
+                  >
+                    截止訂購
+                  </Button>
+                ) : (
+                  <Button
+                    variant="contained"
+                    disabled={isLoading}
+                    onClick={() => void setStatus(id, "completed")}
+                  >
+                    標記已完成
+                  </Button>
+                )}
+                <Button
+                  variant="outlined"
+                  color="error"
+                  disabled={isLoading}
+                  onClick={() => void setStatus(id, "cancelled")}
+                >
+                  取消訂單
+                </Button>
+              </>
+            )}
           </Box>
           {feedback}
-          {!isEnded && (
-            <Box sx={{ ...actionRowStyle, mt: "12px" }}>
-              {status === "open" ? (
-                <Button
-                  variant="contained"
-                  disabled={isLoading}
-                  onClick={() => void setStatus(id, "closed")}
-                >
-                  截止訂購
-                </Button>
-              ) : (
-                <Button
-                  variant="contained"
-                  disabled={isLoading}
-                  onClick={() => void setStatus(id, "completed")}
-                >
-                  標記已完成
-                </Button>
-              )}
-              <Button
-                variant="outlined"
-                color="error"
-                disabled={isLoading}
-                onClick={() => void setStatus(id, "cancelled")}
-              >
-                取消訂單
-              </Button>
-            </Box>
-          )}
           <Typography variant="caption" color="textSecondary" component="p" sx={{ mt: "16px" }}>
             訂單代碼：{order.id}
           </Typography>

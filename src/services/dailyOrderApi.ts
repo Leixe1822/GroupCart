@@ -26,7 +26,8 @@ type Operation =
   | "cancelLine"
   | "close"
   | "payment"
-  | "reopen";
+  | "reopen"
+  | "remove";
 
 interface Options {
   delayMs?: number;
@@ -277,6 +278,19 @@ export function createDailyOrderApi({
       commit(order);
 
       return order;
+    },
+    /** 發起人刪除已結束的訂單（已截止、已完成或已取消）；進行中的訂單不能刪除。 */
+    async remove(id: string, actorId: string) {
+      await prepare("remove");
+      const order = getOrder(id);
+      assertDailyHost(order, actorId);
+
+      const isEnded = order.status !== "open" || isDeadlineReached(order.deadline, now());
+      if (!isEnded) throw new Error("只能刪除已結束的訂單，請先截止或取消");
+
+      const next = database.filter((item) => item.id !== id);
+      storage?.write(JSON.stringify(next));
+      database = next;
     },
   };
 }

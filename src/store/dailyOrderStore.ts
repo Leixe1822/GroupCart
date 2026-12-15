@@ -26,6 +26,7 @@ interface DailyState {
   setStatus: (id: string, status: "closed" | "completed" | "cancelled") => Promise<boolean>;
   setPayment: (id: string, memberId: string, status: "paid" | "unpaid") => Promise<boolean>;
   reopen: (id: string, deadline: string) => Promise<string | null>;
+  removeOrder: (id: string) => Promise<boolean>;
 }
 
 export function createDailyOrderStore(api: DailyOrderApi = dailyOrderApi) {
@@ -115,6 +116,18 @@ export function createDailyOrderStore(api: DailyOrderApi = dailyOrderApi) {
       setPayment: (id, memberId, status) =>
         update(() => api.setPayment(id, get().currentMemberId, memberId, status)),
       reopen: (id, deadline) => createOrder(() => api.reopen(id, get().currentMemberId, deadline)),
+
+      // 刪除成功後，同時從清單與目前訂單中移除
+      removeOrder: (id) =>
+        execute(async () => {
+          await api.remove(id, get().currentMemberId);
+
+          const { orders, currentOrder } = get();
+          set({
+            orders: orders.filter((order) => order.id !== id),
+            currentOrder: currentOrder?.id === id ? null : currentOrder,
+          });
+        }),
     };
   });
 }

@@ -13,6 +13,7 @@ import RouteButton from "@/components/route-button";
 import ListRow from "@/components/shared/list-row";
 import StatusTag from "@/components/shared/status-tag";
 import CategoryIcon from "./category-icon";
+import DeleteOrderButton from "./delete-order-button";
 import ReopenOrderButton from "./reopen-order-button";
 
 /** V2.2 的訂單清單列，首頁、Dashboard 與歷史紀錄共用。 */
@@ -57,7 +58,12 @@ export default function OrderRow({
       >
         查看
       </RouteButton>
-      {isHistory && isHost && <ReopenOrderButton orderId={order.id} size="small" />}
+      {isHistory && isHost && (
+        <>
+          <ReopenOrderButton orderId={order.id} size="small" />
+          <DeleteOrderButton orderId={order.id} orderName={order.name} />
+        </>
+      )}
     </ListRow>
   );
 }

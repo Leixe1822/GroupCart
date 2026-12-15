@@ -184,6 +184,27 @@ describe("日常訂購金額與業務規則", () => {
     expect(next.participants).toEqual([]);
     expect(next.lines).toEqual([]);
   });
+  test("只有發起人可以刪除已結束的訂單，刪除後不再出現在清單", async () => {
+    const { api, id } = await setup();
+    await expect(api.remove(id, "host")).rejects.toThrow("已結束");
+    await api.setStatus(id, "host", "cancelled");
+    await expect(api.remove(id, "guest")).rejects.toThrow("發起人");
+    await api.remove(id, "host");
+    await expect(api.get(id)).rejects.toThrow("找不到訂單");
+    expect(await api.list("host", true)).toEqual([]);
+  });
+
+  test("Store 刪除歷史訂單後同步移除清單中的資料", async () => {
+    const { api, id } = await setup();
+    await api.setStatus(id, "host", "closed");
+    const store = createDailyOrderStore(api);
+    store.getState().setMember("host");
+    await store.getState().fetchOrders();
+    expect(store.getState().orders).toHaveLength(1);
+    expect(await store.getState().removeOrder(id)).toBe(true);
+    expect(store.getState().orders).toEqual([]);
+  });
+
   test("失敗不改動資料，並行新增不遺失，回傳快照不污染資料", async () => {
     const { api, id } = await setup();
     api.failNext("saveLine");
