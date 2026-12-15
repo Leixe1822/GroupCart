@@ -1,0 +1,90 @@
+.illustration {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: 101 / 81;
+  isolation: isolate;
+  overflow: clip;
+  pointer-events: none;
+}
+
+/* 外層使用相對座標定位，內層圖片執行動畫，避免覆寫定位用的旋轉。 */
+.layer {
+  position: absolute;
+}
+
+.artwork {
+  display: block;
+  width: 100%;
+  height: auto;
+  transform-origin: center;
+}
+
+.background { left: 3%; top: 2%; width: 90%; }
+.shadow { left: 8%; top: 87%; width: 77%; }
+.milk { left: 10%; top: 7%; width: 24%; transform: rotate(-3deg); }
+.snack { left: 30%; top: 11%; width: 23%; }
+.shopping-bag { left: 63%; top: 32%; width: 36%; }
+.group-card { left: 7%; top: 23%; width: 65%; transform: rotate(-1deg); }
+.tomato { left: 0%; top: 70%; width: 20%; }
+.saving-badge { left: 59%; top: 4%; width: 28%; }
+.members { left: 36%; top: 73%; width: 57%; transform: rotate(-5deg); }
+.sparkles { left: 3%; top: 0%; width: 86%; }
+
+.group-card .artwork { animation: cardFloat 5s ease-in-out infinite; }
+.milk .artwork { animation: milkRock 6.8s ease-in-out -1.4s infinite; transform-origin: 50% 85%; }
+.snack .artwork { animation: snackFloat 5.8s ease-in-out -2.1s infinite; }
+.saving-badge .artwork { animation: badgeSway 7.4s ease-in-out -0.8s infinite; }
+.shopping-bag .artwork { animation: bagSway 8s ease-in-out -3s infinite; transform-origin: 50% 90%; }
+.tomato .artwork { animation: tomatoBounce 6.4s ease-in-out -2.5s infinite; }
+.members .artwork { animation: membersFloat 7s ease-in-out -1.8s infinite; }
+.sparkles .artwork { animation: sparkle 5.4s ease-in-out -0.6s infinite; }
+.shadow .artwork { animation: shadowScale 5s ease-in-out infinite; }
+
+@keyframes cardFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+@keyframes milkRock {
+  0%, 100% { transform: rotate(-3deg); }
+  50% { transform: rotate(3deg); }
+}
+@keyframes snackFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+@keyframes badgeSway {
+  0%, 100% { transform: rotate(-2deg) scale(1); }
+  50% { transform: rotate(2deg) scale(1.025); }
+}
+@keyframes bagSway {
+  0%, 100% { transform: rotate(-1.5deg); }
+  50% { transform: rotate(1.5deg); }
+}
+@keyframes tomatoBounce {
+  0%, 60%, 100% { transform: translateY(0); }
+  72% { transform: translateY(-4px); }
+  84% { transform: translateY(0); }
+  92% { transform: translateY(-1px); }
+}
+@keyframes membersFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+@keyframes sparkle {
+  0%, 100% { opacity: 0.75; }
+  45% { opacity: 1; }
+  70% { opacity: 0.6; }
+}
+@keyframes shadowScale {
+  0%, 100% { transform: scaleX(1); opacity: 1; }
+  50% { transform: scaleX(0.96); opacity: 0.85; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .layer .artwork {
+    animation: none;
+    transform: none;
+    opacity: 1;
+  }
+}

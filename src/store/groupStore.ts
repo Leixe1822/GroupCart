@@ -3,11 +3,12 @@
 import { create } from "zustand";
 import { DEFAULT_MEMBER_ID } from "@/mocks/groups";
 import { mockApi, type MockApi } from "@/services/mockApi";
-import type { CreateGroupInput, CreateOrderInput, Group, GroupSnapshot, Order, UpdateOrderInput } from "@/types/group";
+import type { CreateGroupInput, CreateOrderInput, Group, GroupSnapshot, Member, Order, UpdateOrderInput } from "@/types/group";
 
 export interface GroupState {
   groups: Group[];
   orders: Order[];
+  members: Member[];
   currentMemberId: string;
   isLoading: boolean;
   error: string | null;
@@ -38,6 +39,7 @@ export function createGroupStore(api: MockApi = mockApi, currentMemberId = DEFAU
         set({
           groups: snapshot.groups,
           orders: snapshot.orders,
+          members: snapshot.members,
           error: null
         });
         return true;
@@ -52,6 +54,7 @@ export function createGroupStore(api: MockApi = mockApi, currentMemberId = DEFAU
     return {
       groups: [],
       orders: [],
+      members: [],
       currentMemberId,
       isLoading: false,
       error: null,

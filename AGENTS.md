@@ -56,3 +56,14 @@
 - 修正邏輯問題前，先加入可重現問題的測試，再修改實作；補上相關正常、異常及邊界情境，維持既有功能。
 - 不停用 ESLint、型別檢查或測試來迴避問題；依任務執行 lint、typecheck、test 及 build。
 - 僅進行與任務相關的修改，不任意更動 UI、套件版本或進行大規模重構，不提前開發功能，不自動執行 Commit 或 Push。
+
+## 產品方向與素材保護
+
+- 日常多人協作訂購與訂單管理是產品核心，優先處理 LINE 接龍的資訊分散、遺漏、修改、彙整、金額與收款管理痛點。
+- 團購拼單是次要功能，保留在 `/groups` 與原有建立、詳細、結算路由；不得讓團購優惠成為日常訂購的必要門檻。
+- 首頁使用飲料與便當 Hero，團購頁保留原購物袋 Hero 及十個圖層動畫；兩套素材不得互相覆蓋、重新生成或任意重繪。
+- 頁面版面以 `design-reference/GroupCart-UI-Prototype-V2.2.html` 為唯一依據，對照與差異見 `docs/UI_LAYOUT.md`；頁面主題使用 `src/theme/orderingTheme.ts`，`src/theme/theme.ts` 僅供 `/design-system`。
+- 日常 Hero 插畫母版為 `public/images/daily-hero/hero-reference.png`，比例與座標依 `layout.json`；遮擋素材不得大幅獨立移動。
+- 不得任意修改 `/design-system`、既有 theme、design tokens 與元件樣式。
+- 優先重用既有型別、截止判斷、Zod、Mock API 延遲與錯誤處理、Zustand 及共用元件。兩種情境保留不同商業規則，不複製整套團購模型。
+- Mock API 身分切換、瀏覽器儲存及付款標記皆為展示功能，不得宣稱為真實多人後端、正式授權或金流。

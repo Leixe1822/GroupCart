@@ -65,7 +65,8 @@ export const createGroupSchema = z.object({
   }),
   products: z.array(productSchema, { error: "商品清單必須是陣列" }).min(1, "至少需要一項商品"),
   pricingRules: z.array(pricingRuleSchema, { error: "優惠規則必須是陣列" }),
-  shippingFee: moneySchema
+  shippingFee: moneySchema,
+  shippingAllocation: z.enum(["ratio", "equal"], { error: "運費分攤方式無效" }).optional()
 }, objectValidationError).superRefine((group, context) => {
   const productIds = group.products.map((product) => product.id);
   if (new Set(productIds).size !== productIds.length) {

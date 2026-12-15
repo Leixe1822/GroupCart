@@ -1,3 +1,4 @@
+import { createMockRequest } from "./mockRequest";
 import { isDeadlineReached, validateOrderBusiness } from "@/lib/orderValidation";
 import { createMockData } from "@/mocks/groups";
 import { createGroupSchema, createOrderSchema, groupSnapshotSchema, parseInput, updateOrderSchema } from "@/lib/validation";
@@ -15,7 +16,8 @@ interface MockApiOptions {
 export function createMockApi({ delayMs = DEFAULT_REQUEST_DELAY_MS, now = () => new Date(), initialData }: MockApiOptions = {}) {
   let database = parseInput(groupSnapshotSchema, initialData ?? createMockData(now()));
   let idSequence = 0;
-  const pendingFailures = new Map<MockOperation, number>();
+  const requests = createMockRequest<MockOperation>(delayMs);
+  const simulateRequest = requests.request;
   const getSnapshot = (): GroupSnapshot => structuredClone(database);
   const generateId = (prefix: "group" | "order"): string => {
     let id: string;
@@ -24,17 +26,6 @@ export function createMockApi({ delayMs = DEFAULT_REQUEST_DELAY_MS, now = () => 
     } while (database.groups.some((group) => group.id === id) || database.orders.some((order) => order.id === id));
     return id;
   };
-  // 在送出時消耗失敗設定，避免同時請求因完成順序不同而改變失敗對象。
-  async function simulateRequest(operation: MockOperation): Promise<void> {
-    const failureCount = pendingFailures.get(operation) ?? 0;
-    if (failureCount > 0) {
-      pendingFailures.set(operation, failureCount - 1);
-    }
-    await new Promise<void>((resolve) => setTimeout(resolve, delayMs));
-    if (failureCount > 0) {
-      throw new Error("模擬 API 請求失敗，請稍後再試");
-    }
-  }
   function assertMemberExists(memberId: string): void {
     if (!database.members.some((member) => member.id === memberId)) {
       throw new Error("團員不存在");
@@ -52,7 +43,7 @@ export function createMockApi({ delayMs = DEFAULT_REQUEST_DELAY_MS, now = () => 
   }
   return {
     failNext(operation: MockOperation) {
-      pendingFailures.set(operation, (pendingFailures.get(operation) ?? 0) + 1);
+      requests.failNext(operation);
     },
     async getGroups(): Promise<GroupSnapshot> {
       await simulateRequest("getGroups");

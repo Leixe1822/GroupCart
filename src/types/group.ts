@@ -32,6 +32,9 @@ export type PricingRule =
   | { type: "amount_discount"; threshold: number; discountAmount: number }
   | { type: "free_shipping"; threshold: number };
 
+/** 運費依商品金額比例或有消費的人數平均分攤。 */
+export type ShippingAllocation = "ratio" | "equal";
+
 export interface Group {
   id: string;
   name: string;
@@ -43,6 +46,8 @@ export interface Group {
   /** 滿額折扣與免運皆以商品折扣前總額判定，運費不計入門檻。 */
   pricingRules: PricingRule[];
   shippingFee: number;
+  /** 省略時依商品金額比例分攤，與既有資料相容。 */
+  shippingAllocation?: ShippingAllocation;
 }
 
 export interface OrderItem {

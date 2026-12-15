@@ -1,105 +1,186 @@
-# GroupCart — 智慧共享購物平台
+# GroupCart — 智慧共享訂購平台
 
-目前已完成基礎架構、資料型別、模擬資料、Mock API、輸入與業務驗證及 Zustand 狀態管理。頁面仍保留預留內容。
+GroupCart 以日常多人協作訂購與訂單管理為核心，協助公司飲料、便當、下午茶與朋友聚餐告別 LINE 接龍的資訊分散、遺漏、修改與人工統計。透過分享訂單連結整理訂購流程，不取代群組聊天。團購拼單是保留在獨立頁面的次要功能。
 
-## 開發與驗證
+目前為前端面試 MVP，所有資料操作都是 Mock API。日常訂購可在同一瀏覽器切換三個模擬身分體驗，沒有跨裝置同步、登入、正式後端授權或第三方金流。
 
-沿用目前已安裝套件，無須重新安裝或調整版本。
+## 開發與測試
+
+沿用 Next.js 16 App Router、React、TypeScript strict、MUI、Zustand、Zod 與 Vitest，未更換套件或版本。
 
 - `npm run dev`：啟動開發伺服器。
-- `npm run lint`：執行 ESLint。
-- `npm run typecheck`：先產生 Next.js 路由型別，再執行 TypeScript strict 檢查。
-- `npm test`：以 Vitest 執行一次測試。
-- `npm run build`：建立正式版本。
+- `npm run lint`：ESLint。
+- `npm run typecheck`：產生路由型別並執行 TypeScript 檢查。
+- `npm test`：執行 Vitest。
+- `npm run build`：正式建置。
 - `npm start`：啟動正式版本。
 
-## 目錄用途
+## 路由與實際功能
 
-- `src/app`：App Router 頁面、Root Layout 與 Client Providers。
-- `src/components`：共用 UI 元件。
-- `src/store`：Zustand 狀態與非同步操作。
-- `src/types`：團購、商品、團員、訂單、優惠及結算資料型別。
-- `src/lib`：`validation.ts` 負責 Zod 格式與快照一致性；`orderValidation.ts` 負責截止判斷與訂單容量規則。
-- `src/services`：具模擬延遲與可重現失敗情境的 Mock API。
-- `src/mocks`：三種虛構情境的初始資料工廠。
-- `src/theme`：MUI 主題，目前使用預設值，尚未決定最終視覺設計。
-- `src/tests`：Vitest 測試。
-
-目錄中的 `.gitkeep` 保留原有架構；資料與商業規則不放入 UI 元件。
-
-## 路由與元件邊界
-
-提供 `/`、`/groups`、`/groups/create`、`/groups/[id]`、
-`/groups/[id]/settlement`。動態路由目前僅顯示編號，不代表真實團購資料。
-
-Layout 與頁面保留 Server Component；動態頁依 Next.js 16 規範等待 `params`。
-Client Providers 集中管理 MUI ThemeProvider、CssBaseline 與
-`@mui/material-nextjs/v16-appRouter` 樣式快取，支援伺服器串流樣式注入。
-全域重設交由 CssBaseline 處理，不使用 Tailwind 或預設範本 CSS。
-
-Vitest 使用 Node 環境驗證輸入格式、業務規則、Mock API、Store 與同步元件輸出。
-每個測試重新建立 API 與 Store，時鐘可注入；延遲測試使用模擬計時器。
-目前不涵蓋瀏覽器互動或非同步 Server Component。
-
-
-## 資料模型與金額約定
-
-- `Group` 包含商品、主揪識別碼、截止時間、狀態、優惠規則與基本運費。
-- `Product` 的 `unitsPerBundle` 表示每組件數，`maxBundles` 表示可購買組數；容量由兩者相乘推導。
-- `Member` 僅包含虛構識別碼及暱稱。主揪及訂單以識別碼參照團員。
-- `Order` 以 `groupId`、`memberId` 關聯團購與團員；`OrderItem.quantity` 是單件數量。商品識別碼在同一團購內唯一。
-- `JoinCondition` 為無條件參團或指定單一商品的最高單價。該商品必須存在於訂單中；條件比較的是套用組合或階梯價格後、滿額折扣前且不含運費的單件價格。本階段只驗證並保存條件，不判定是否成立訂單。
-- `PricingRule` 使用 `type` 區分商品階梯價格、團購滿額折扣與免運。階梯門檻以指定商品的單件總量計算；滿額折扣及免運皆以折扣前商品總額判定，不含運費。每個商品最多一條階梯規則，整團各最多一條滿額折扣及免運規則。
-- 所有金額使用新臺幣分的非負安全整數，例如 `10000` 代表一百元，不儲存浮點金額。日期使用含時區的 ISO 8601 字串。
-- 不儲存認購總數、剩餘容量或即時試算金額，以免與訂單不一致。`pending` 與 `confirmed` 占用容量，`cancelled` 不占容量；只有 `pending` 可修改或取消。
-- `Settlement` 僅定義結算結果快照：結果狀態、商品金額、折扣、運費與各團員應付金額。總應付金額由商品金額減折扣加運費推導，本階段不產生結算資料。
-
-## 模擬資料與 API
-
-`createMockData()` 每次建立獨立虛構資料，截止時間為注入時間的七天後：
-
-| 情境 | 初始狀況 | 展示目的 |
-|---|---|---|
-| 六入洗髮精 | 已認購四件，最多兩組共十二件 | 可只認購需要的數量，尚未湊滿一組 |
-| 保養品 | 已認購九件，十件有進一步優惠，上限十二件 | 接近優惠門檻與認購上限，包含最高單價條件 |
-| 零食 | 商品原價合計九百元，一千元折扣、一千二百元免運 | 展示滿額折扣與免運門檻 |
-
-洗髮精的組合價直接保存在商品中，無須重複建立優惠規則。團購描述僅保留固定產品情境，不儲存認購總量或即時商品金額；上表數字僅代表初始展示資料。所有資料均為虛構，無真實個人資訊。
-
-`createMockApi({ delayMs, now, initialData })` 建立獨立記憶體資料來源，預設延遲為 200 毫秒。`mockApi` 為客戶端共用實例。
-
-初始化時透過 `groupSnapshotSchema` 驗證完整資料格式、同類識別碼唯一性、主揪與訂單關聯、商品所屬團購及有效訂單總容量。不合法資料會立即拋出繁體中文錯誤，不建立 API 實例。已截止或結團的合法歷史資料仍可載入，取消訂單不占容量；是否允許新增或變更訂單，另由操作當下的業務驗證判斷。
-
-| 方法 | 輸入及回傳 |
+| 路由 | 功能與狀態 |
 |---|---|
-| `getGroups()` | 回傳包含 `groups`、`orders`、`members` 的完整快照 |
-| `getGroupById(groupId)` | 回傳單一團購、其訂單及相關團員；不存在時拒絕請求 |
-| `createGroup(input)` | 驗證資料與主揪，產生 ID 及 `open` 狀態，回傳完整快照 |
-| `createOrder(input)` | 驗證團員、團購、商品與容量，建立 `pending` 訂單，回傳完整快照 |
-| `updateOrder(orderId, input)` | 僅修改認購項目及參團條件，排除原訂單數量後驗證，回傳完整快照 |
-| `cancelOrder(orderId)` | 驗證後標記取消並釋放容量，回傳完整快照 |
+| `/` | 日常訂購 Hero、分類入口、自己的進行中訂單、流程、最近紀錄與次要團購入口 |
+| `/orders/create` | 日常集體訂購／團購拼單雙模式選擇 |
+| `/orders/create/daily` | 三步驟建立：基本資料、菜單設定、確認並建立；支援範本、批次貼上、圖片辨識示範與手動新增 |
+| `/orders` | 我的訂單總覽、統計、搜尋與篩選、分享連結／代碼加入 |
+| `/orders/[id]` | 依菜單選項點餐、購物車、暱稱確認、修改與取消本人明細 |
+| `/orders/manage` | 選擇要管理的訂單 |
+| `/orders/[id]/manage` | 參與者明細、品項統計、收款、複製／分享／匯出文字、截單、完成、取消及再次開單 |
+| `/history` | 已截止、已完成與已取消紀錄，含管理／再次開單入口 |
+| `/groups` | 原團購 Hero、商品名稱分類／搜尋、公開模擬團購與容量進度 |
+| `/groups/create` | 三步驟建立模擬團購：多項組合商品、免運、滿額折扣與運費分攤 |
+| `/groups/[id]` | 模擬加入、修改與取消認購，沿用容量與截止驗證 |
+| `/groups/[id]/settlement` | 依目前認購試算折扣、運費與個人應付；不寫入正式結算 |
+| `/groups/calculator` | 免運、滿額折扣與運費分攤試算 |
+| `/groups/split` | 組合商品拆分與認購進度試算 |
+| `/design-system` | 完整保留既有品牌規範與元件展示 |
 
-透過 `api.failNext("createOrder")` 可讓該實例下一次指定操作失敗，其他操作不受影響，不使用隨機失敗。重新建立工廠實例即可重設資料與失敗設定。
+分類篩選目前依團購商品名稱判別日用品、保養品、食品與其他，並非正式商品分類資料。團購 UI 僅提供無條件參團；既有條件式資料型別與驗證仍保留。
 
-所有匯出的 Zod schema 直接提供繁體中文格式錯誤，包含物件、陣列與巢狀欄位；`parseInput()` 保留原訊息，不以漢字偵測取代錯誤設定。
+## 日常訂購操作
 
-Zod 處理格式與輸入內部一致性；業務驗證則讀取 API 最新資料，檢查團購狀態、截止時間、商品存在性與容量。新增、修改及取消均受截止時間與狀態限制。建立團購與訂單操作共用截止時間判斷，無效截止時間或時鐘會立即拒絕，不會寫入資料。延遲後的容量驗證與寫入之間不再等待，避免同一實例的同時請求超賣。輸入解析及回傳快照皆隔離可變參照，失敗不改動資料。
+1. 選擇日常訂購模式並填寫基本資料，再以範本、批次貼上或手動方式新增菜單；共用客製化選項可套用整份菜單，也可逐品項調整。
+2. 建立後進入管理頁，取得訂單代碼或複製分享連結。
+3. 進入點餐頁，切換「模擬同事一／二」，選擇品項加入購物車，填寫暱稱後一次送出；截單前可修改或取消自己的明細。
+4. 切回發起人管理，依商品、選項與備註彙整，標記付款，複製店家訂單並截止訂購。
+5. 從我的訂單或歷史頁再次開單，指定新的截止時間；只保留菜單及活動資訊，不複製參與者、付款與明細。
 
-## Zustand 狀態與同步
+私人訂單列表預設為空，不放示範訂單。首頁插畫中的同事、價格與訂單卡片只是裝飾。團購頁與團購紀錄則明確標示既有虛構資料及測試身分。
 
-`useGroupStore` 提供客戶端狀態，`createGroupStore(api, currentMemberId)` 供測試或獨立生命週期建立實例。不要在 Server Component 操作共用 Store。
+## 目錄與資料流
 
-- State：`groups`、`orders`、`currentMemberId`、`isLoading`、`error`。
-- Actions：`fetchGroups()`、`createGroup()`、`joinGroup()`、`updateOrder()`、`cancelOrder()`、`clearError()`。
-- 建立團購及參團時，自動使用目前團員作為主揪或訂購者。預設團員為虛構小芽，尚未建立身分切換介面。
-- API 是唯一權威資料來源；Store 初始列表為空，只儲存成功回傳的團購及訂單快照，不另建模擬資料，也不進行樂觀更新。
-- 每個非同步 Action 回傳 `Promise<boolean>`。成功為 `true`；失敗或忙碌拒絕為 `false`。失敗保留有效資料並更新 `error`，忙碌拒絕不更動進行中的狀態。`clearError()` 不會中止進行中的請求。
-- 單一請求鎖涵蓋讀寫操作，禁止請求交錯及重複提交；完成後解除鎖並關閉載入狀態。取捨是不同團購的操作也不能並行，呼叫端需等待完成後再提交。
-- 寫入成功直接使用該次 API 回傳的完整快照，不額外發送可能失敗的重新讀取請求。直接呼叫 API 或其他 Store 實例的變更不會自動推送，需再次呼叫 `fetchGroups()`。
+- `src/app`：Server Component 路由與共用版面；動態頁等待 `params`／`searchParams`。
+- `src/components/home`：兩套 Hero、日常首頁與團購展示元件。
+- `src/components/orders`：建立表單、菜單編輯、明細表單、管理與列表；互動由 Client Component 處理。
+- `src/components/groups`：團購卡片、建立與參與介面。
+- `src/components/layout`：導覽與 Footer，沿用 RWD 與 active state。
+- `src/types/group.ts`：原有團購、商品、團員、認購、優惠及結算型別。
+- `src/types/dailyOrder.ts`：日常活動、菜單、選項、參與者與明細快照，重用既有團員、數量與活動狀態。
+- `src/lib`：Zod 驗證、截止／權限規則、金額與彙整，不把商業規則放入 UI。
+- `src/services/mockRequest.ts`：兩種模式共用的模擬延遲與可重現失敗機制。
+- `src/services/mockApi.ts`、`dailyOrderApi.ts`：資料讀寫及業務驗證。
+- `src/store`：Zustand 非同步狀態、錯誤、忙碌與模擬身分。
+- `src/mocks/groups.ts`：原團購展示資料；日常訂單沒有預置私人資料。
+- `src/theme/orderingTheme.ts`、`orderingTokens.ts`：V2.2 頁面主題；`theme.ts` 只供 `/design-system` 使用。
+- `src/components/shared`：跨頁共用的面板、欄位、清單列、選項控制與步驟版面。
+- `src/lib/menuDraft.ts`、`menuImport.ts`、`groupSettlement.ts`：菜單草稿、匯入解析與團購結算。
+- `src/tests`：原團購回歸測試、日常業務與元件測試。
 
-## 已知限制
+`OrderingActivity` 以 `mode` 區分日常與團購；日常活動固定為私人分享，不進公開團購清單。既有團購 API 結構保持相容，未強制為團購資料新增日常菜單欄位。
 
-- 僅有記憶體 Mock API，重新載入會重設；沒有 LocalStorage persistence、hydration 或正式後端。
-- 沒有登入、身分授權、金流或物流；團員存在性檢查不是權限驗證，前端及 Mock API 驗證不是正式後端安全機制。
-- 沒有優惠計算引擎、條件式訂單成立判定或結算演算法；多種價格規則組合、湊組不足的處理及金額分攤餘數仍待後續決定。
-- Store 不負責優惠與結算計算，頁面尚未串接 Store，維持既有預留內容、配色與版型。
+## 驗證與金額規則
+
+金額沿用新臺幣「分」的安全整數，表單顯示「元」。日期保存含時區 ISO 字串，顯示採台北時間；截止時間輸入採裝置當地時間，欄位有明確標示。
+
+- 日常訂購沒有成團門檻、組數容量或折扣條件；團購仍沿用原容量與優惠資料驗證。
+- 客製化群組支援單選、多選、必填、選填、預設值及額外費用，不硬編碼甜度或冰量。
+- API 在模擬延遲後讀取最新資料，於寫入前檢查活動狀態與截止時間；數量必須為正整數，價格不可為負數。
+- 加入時必須有暱稱；只可修改本人有效明細。只有發起人可以截單、變更付款、結束活動與再次開單。
+- 明細保存品項名稱、基礎單價與選項加價快照。修改既有選項時保留原快照；新增選項使用當下菜單價格。尚未提供菜單調價介面。
+- 不同品項、選項組合、備註或快照單價分開彙整。多選順序不影響分組。
+- 修改或取消明細會將該參與者付款重設為未付款，讓發起人重新核對。
+- API 寫入失敗不留下半筆資料，回傳物件與資料庫隔離。Store 拒絕重複提交；日常讀取會等待正在進行的操作，以支援快速路由切換。
+
+工廠支援注入時鐘、延遲與儲存介面；`failNext()` 可重現指定操作失敗。日常歷史 API 依目前身分及有效截止狀態篩選，所有清單均由 API 資料推導。
+
+## Mock API 與正式後端的差異
+
+日常資料保存在此來源的 `localStorage`，鍵名為 `groupcart-daily-v1`，自訂菜單範本為 `groupcart-menu-templates-v1`，重新整理可恢復；不提供多分頁即時同步或跨裝置分享。每次重新載入的預設模擬身分為「我」，可再切換同事。團購沿用原記憶體 Mock API，重新整理會重設。
+
+身分識別碼由前端模擬，權限檢查不是正式認證，也不保證資料機密性。清除瀏覽器資料會移除日常紀錄；尚無正式資料庫、備份、即時同步、金流或物流。付款僅為狀態標記。
+
+菜單圖片辨識尚未串接 AI／OCR，目前只提供固定示範品項，不會上傳或辨識圖片。
+
+尚未完成：正式後端、登入、跨裝置同步、金流、真實圖片辨識，以及將團購結算寫入紀錄。完整限制見 [開發進度](DEVELOPMENT_PROGRESS.md)。
+
+## 視覺規範
+
+版面依 `design-reference/GroupCart-UI-Prototype-V2.2.html` 定稿，尺寸、路由對照與刻意差異見 [UI V2.2 版面規範](docs/UI_LAYOUT.md)。
+
+首頁使用 `public/images/daily-hero/`，插畫最大 620px，具整體浮動、星星與裝飾線動畫；團購頁使用 `public/images/hero/` 十個圖層，最大 500px。兩者皆支援減少動態效果，原圖未重繪。日常原圖仍有不透明米黃邊緣，屬素材限制。
+
+## Design System（`/design-system`）
+
+以下 Token、字體與元件設定只適用於 `/design-system`。V2.2 頁面使用 `orderingTheme.ts`，顏色、圓角與尺寸不同。
+
+### Theme Token
+
+所有品牌設定集中於 `src/theme/theme.ts`，頁面優先使用 `sx` 的語意 Token（例如 `bgcolor: "accent.main"`、`color: "primary.dark"`），需要複合樣式時透過 `useTheme()` 讀取。
+
+| Token | 色碼／用途 |
+|---|---|
+| `palette.primary.main` | `#E94C35`，品牌識別與裝飾 |
+| `palette.primary.dark` | `#B83222`，主要按鈕、文字連結與價格 |
+| `palette.primary.contrastText` | `#171717`，番茄紅底專用文字色 |
+| `palette.secondary.main` | `#75B9E3`，次要按鈕與優惠進度 |
+| `palette.accent.main` | `#C5E3F5`，資訊區塊與主視覺 |
+| `palette.background.default` | `#FFF9F0`，奶油白頁面背景 |
+| `palette.background.paper` | `#FFFFFF`，商品卡片與表單 |
+| `palette.text.primary`／`divider` | `#292929`，主要文字與邊框 |
+| `palette.text.secondary` | `#666666`，輔助文字 |
+| `palette.success.main` | `#276344`，成功 |
+| `palette.warning.main` | `#805000`，警示 |
+| `palette.error.main` | `#B42332`，錯誤 |
+| `palette.info.main` | `#245D7D`，資訊與焦點外框 |
+| `palette.action` | 懸停、選取、焦點、停用文字與停用背景；停用背景為 `#DDD8D0` |
+| `brand.hardShadow` | 炭黑色、向右下偏移 4px 的硬陰影 |
+| `brand.focusRing` | 3px 深天空藍焦點外框，另留 3px 間距 |
+
+主要按鈕使用深番茄紅底與白字，懸停色為主題集中設定的 `#A12B1D`。品牌番茄紅不直接搭配白色小字，也不搭配一般炭黑小字。
+
+### 字體、尺寸與互動
+
+- 字體依序使用本機的 Noto Sans TC、PingFang TC、Microsoft JhengHei、系統無襯線字體；不在建置或執行時下載字體。未安裝 Noto Sans TC 的裝置會使用備援字體，尚未隨專案附帶字型檔。
+- `h1` 至 `h6` 使用 800 字重；`h1`、`h2` 以流動字級適應窄螢幕。內文行高為 1.8／1.7，輔助文字為 13px。視覺字級與 HTML 標題層級分開設定，避免預覽產生多個一級標題。
+- 價格使用 `h3` 或 `h4`、`primary.dark` 與等寬數字，單位保留內文字級。
+- 全站容器使用 MUI `lg` 最大寬度（1200px），手機左右各 16px，`sm` 以上各 32px；展示網格從單欄開始，使用 MUI Breakpoints 切換。
+- 卡片圓角為 16px，按鈕採膠囊形；按鈕、圖示按鈕與導覽連結至少有 44px 高的觸控範圍。
+- 滑鼠懸停使用輕量色彩與陰影轉換；`prefers-reduced-motion` 會關閉動畫與轉場，載入狀態仍有文字提示。
+
+### 共用元件設定
+
+透過 Theme 的 `defaultProps` 與 `styleOverrides` 統一設定，沒有為 MUI 元件額外建立包裝元件。
+
+| 元件 | 共用設定 |
+|---|---|
+| Button、IconButton | 膠囊按鈕、觸控範圍、懸停、鍵盤焦點、停用狀態；主要按鈕使用可讀的深紅白字 |
+| Card、Paper | 白色表面、圓角與外框；Card 使用硬陰影，Paper 預設無陰影 |
+| Chip | 粗體、狀態文字、圖示與邊框；可點擊標籤保留觸控高度 |
+| TextField、OutlinedInput | 預設滿寬、白色背景、標籤、錯誤邊框、焦點外框與停用背景 |
+| LinearProgress | 天空藍填色、淺藍軌道、無邊框與陰影的純色膠囊形，數值更新使用 350ms 過渡；展示頁另提供數字及可存取名稱 |
+| Dialog | 深色邊框、硬陰影、適應窄螢幕寬度，保留 MUI 焦點管理與 Escape 關閉行為 |
+| Alert | 白色外框樣式、狀態圖示與繁體中文說明 |
+| Tooltip、Divider | 深色提示框與分隔線 |
+
+
+## 原團購動畫與素材限制
+
+### 動畫規格
+
+| 圖層 | 動畫 | 週期／延遲 |
+|---|---|---|
+| background | 靜止 | 無 |
+| group-card | 上下浮動 4px | 5 秒／0 秒 |
+| milk | 左右旋轉 3 度 | 6.8 秒／-1.4 秒 |
+| snack | 上下浮動 5px | 5.8 秒／-2.1 秒 |
+| saving-badge | 旋轉 2 度、縮放至 1.025 | 7.4 秒／-0.8 秒 |
+| shopping-bag | 左右搖晃 1.5 度 | 8 秒／-3 秒 |
+| tomato | 間歇彈跳，最高 4px | 6.4 秒／-2.5 秒 |
+| members | 上下浮動 3px | 7 秒／-1.8 秒 |
+| sparkles | 透明度在 0.6 至 1 間緩慢變化 | 5.4 秒／-0.6 秒 |
+| shadow | 配合主卡片縮放至 0.96、透明度至 0.85 | 5 秒／0 秒 |
+
+只改變 transform 與 opacity，不改變版面尺寸。減少動態效果時關閉全部動畫，保留外層構圖與自然靜止姿勢。沒有新增動畫套件。
+
+### 素材檢查與限制
+
+已讀取全部十一張圖片並檢查尺寸、Alpha 通道及非透明範圍。十個圖層都有透明背景，`original.png` 的 Alpha 全為不透明。素材保留各自的裁切比例，沒有為了定位而拉伸圖片。
+
+背景、陰影及部分物件邊緣可見零星彩色殘邊、雜點或淺色邊緣；部分非透明內容接近檔案邊界。這些是原素材的去背殘留，直接裁切或統一清除低透明度像素可能損傷細線與柔邊，因此目前保留原檔，尚未做像素精修。若需乾淨的近距離展示，仍需要更完整的透明素材或逐張精修。
+
+圖層素材與原稿並非完全相同的裁切與形狀，例如背景形狀、成員卡片傾角及星星排列有差異；本次依原稿的相對關係定位，不重新繪圖補齊。素材在移動時的交疊、去背殘邊及小螢幕可讀性仍需實機確認。
+
+
+## 本次驗證紀錄
+
+實際驗證結果、瀏覽器比對範圍與未完成項目記錄於 `DEVELOPMENT_PROGRESS.md`。
