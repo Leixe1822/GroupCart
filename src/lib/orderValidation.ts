@@ -1,3 +1,7 @@
+/**
+ * 團購的業務規則驗證：是否截止、是否開放、認購數量是否超過剩餘容量。
+ */
+
 import type { Group, Order, UpdateOrderInput } from "@/types/group";
 
 /** 無效時間必須先拒絕，否則 NaN 比較會讓截止檢查失效。 */
@@ -10,9 +14,11 @@ export function isDeadlineReached(deadline: string, currentTime: Date): boolean 
   if (!hasValidTimestamps) {
     throw new Error("團購截止時間或目前時間無效");
   }
+
   return deadlineTimestamp <= currentTimestamp;
 }
 
+/** 確認團購存在、狀態為開放且尚未截止；不符合就丟出錯誤。 */
 export function assertGroupOpen(
   group: Group | undefined,
   currentTime: Date,
@@ -28,6 +34,7 @@ export function assertGroupOpen(
   }
 }
 
+/** 計算某商品已被認購的件數；取消的訂單與 excludedOrderId（修改中的訂單本身）不計入。 */
 function getSubscribedQuantity(
   orders: Order[],
   groupId: string,
@@ -38,9 +45,7 @@ function getSubscribedQuantity(
 
   for (const order of orders) {
     const shouldSkipOrder =
-      order.groupId !== groupId ||
-      order.id === excludedOrderId ||
-      order.status === "cancelled";
+      order.groupId !== groupId || order.id === excludedOrderId || order.status === "cancelled";
     if (shouldSkipOrder) continue;
 
     for (const item of order.items) {
@@ -49,6 +54,7 @@ function getSubscribedQuantity(
       }
     }
   }
+
   return subscribedQuantity;
 }
 
@@ -69,9 +75,7 @@ export function validateOrderBusiness(
     }
 
     const totalCapacity = product.unitsPerBundle * product.maxBundles;
-    const subscribedQuantity = getSubscribedQuantity(
-      orders, group.id, product.id, excludedOrderId,
-    );
+    const subscribedQuantity = getSubscribedQuantity(orders, group.id, product.id, excludedOrderId);
     const remainingQuantity = totalCapacity - subscribedQuantity;
     if (item.quantity > remainingQuantity) {
       throw new Error("認購數量超過剩餘數量");

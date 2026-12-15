@@ -21,30 +21,69 @@
   height: auto;
 }
 
-.star { animation: twinkle 3.6s ease-in-out infinite; }
-.line { animation: pop 4.8s ease-in-out infinite; }
+.star {
+  animation: twinkle 3.6s ease-in-out infinite;
+}
+.line {
+  animation: pop 4.8s ease-in-out infinite;
+}
 
-.star-right { animation-delay: -1.7s; }
-.accent-yellow { transform-origin: 100% 100%; animation-delay: -0.6s; }
-.accent-mascot { transform-origin: 100% 100%; animation-delay: -2.2s; }
-.accent-badge { transform-origin: 0% 100%; animation-delay: -1.2s; }
-.accent-receipt { transform-origin: 0% 50%; animation-delay: -3.1s; }
+.star-right {
+  animation-delay: -1.7s;
+}
+.accent-yellow {
+  transform-origin: 100% 100%;
+  animation-delay: -0.6s;
+}
+.accent-mascot {
+  transform-origin: 100% 100%;
+  animation-delay: -2.2s;
+}
+.accent-badge {
+  transform-origin: 0% 100%;
+  animation-delay: -1.2s;
+}
+.accent-receipt {
+  transform-origin: 0% 50%;
+  animation-delay: -3.1s;
+}
 
 @keyframes float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-6px); }
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
 }
 @keyframes twinkle {
-  0%, 55%, 100% { transform: scale(1); }
-  75% { transform: scale(1.16); }
+  0%,
+  55%,
+  100% {
+    transform: scale(1);
+  }
+  75% {
+    transform: scale(1.16);
+  }
 }
 @keyframes pop {
-  0%, 60%, 100% { transform: scale(1); }
-  72% { transform: scale(1.12); }
-  84% { transform: scale(1.03); }
+  0%,
+  60%,
+  100% {
+    transform: scale(1);
+  }
+  72% {
+    transform: scale(1.12);
+  }
+  84% {
+    transform: scale(1.03);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .illustration,
-  .accent { animation: none; }
+  .accent {
+    animation: none;
+  }
 }

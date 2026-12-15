@@ -1,25 +1,30 @@
 import type { GroupSnapshot } from "@/types/group";
 
 export const DEFAULT_MEMBER_ID = "member-sprout";
+
 const GROUP_DURATION_DAYS = 7;
+
 const MILLISECONDS_PER_DAY = 24 * 60 * 60 * 1000;
 
 /** 每次產生獨立資料；截止時間相對於注入的時鐘，避免展示資料隨日期失效。 */
 export function createMockData(now = new Date()): GroupSnapshot {
-  const deadline = new Date(now.getTime() + GROUP_DURATION_DAYS * MILLISECONDS_PER_DAY).toISOString();
+  const deadline = new Date(
+    now.getTime() + GROUP_DURATION_DAYS * MILLISECONDS_PER_DAY,
+  ).toISOString();
+
   return {
     members: [
       {
         id: DEFAULT_MEMBER_ID,
-        nickname: "虛構小芽"
+        nickname: "虛構小芽",
       },
       {
         id: "member-cloud",
-        nickname: "虛構小雲"
+        nickname: "虛構小雲",
       },
       {
         id: "member-star",
-        nickname: "虛構小星"
+        nickname: "虛構小星",
       },
     ],
     groups: [
@@ -38,11 +43,11 @@ export function createMockData(now = new Date()): GroupSnapshot {
             singlePrice: 18000,
             bundlePrice: 90000,
             unitsPerBundle: 6,
-            maxBundles: 2
-          }
+            maxBundles: 2,
+          },
         ],
         // 組合優惠直接由商品組合價格表示，不重複存成優惠規則。
-        pricingRules: []
+        pricingRules: [],
       },
       {
         id: "group-skincare",
@@ -59,8 +64,8 @@ export function createMockData(now = new Date()): GroupSnapshot {
             singlePrice: 50000,
             bundlePrice: 50000,
             unitsPerBundle: 1,
-            maxBundles: 12
-          }
+            maxBundles: 12,
+          },
         ],
         pricingRules: [
           {
@@ -69,14 +74,15 @@ export function createMockData(now = new Date()): GroupSnapshot {
             tiers: [
               {
                 minQuantity: 5,
-                unitPrice: 45000
-              }, {
+                unitPrice: 45000,
+              },
+              {
                 minQuantity: 10,
-                unitPrice: 40000
-              }
-            ]
-          }
-        ]
+                unitPrice: 40000,
+              },
+            ],
+          },
+        ],
       },
       {
         id: "group-snacks",
@@ -93,7 +99,7 @@ export function createMockData(now = new Date()): GroupSnapshot {
             singlePrice: 10000,
             bundlePrice: 10000,
             unitsPerBundle: 1,
-            maxBundles: 20
+            maxBundles: 20,
           },
           {
             id: "product-nuts",
@@ -101,19 +107,20 @@ export function createMockData(now = new Date()): GroupSnapshot {
             singlePrice: 20000,
             bundlePrice: 20000,
             unitsPerBundle: 1,
-            maxBundles: 10
+            maxBundles: 10,
           },
         ],
         pricingRules: [
           {
             type: "amount_discount",
             threshold: 100000,
-            discountAmount: 10000
-          }, {
+            discountAmount: 10000,
+          },
+          {
             type: "free_shipping",
-            threshold: 120000
-          }
-        ]
+            threshold: 120000,
+          },
+        ],
       },
     ],
     orders: [
@@ -124,11 +131,11 @@ export function createMockData(now = new Date()): GroupSnapshot {
         items: [
           {
             productId: "product-shampoo",
-            quantity: 2
-          }
+            quantity: 2,
+          },
         ],
         condition: { type: "unconditional" },
-        status: "pending"
+        status: "pending",
       },
       {
         id: "order-shampoo-2",
@@ -137,11 +144,11 @@ export function createMockData(now = new Date()): GroupSnapshot {
         items: [
           {
             productId: "product-shampoo",
-            quantity: 2
-          }
+            quantity: 2,
+          },
         ],
         condition: { type: "unconditional" },
-        status: "pending"
+        status: "pending",
       },
       {
         id: "order-serum-1",
@@ -150,15 +157,15 @@ export function createMockData(now = new Date()): GroupSnapshot {
         items: [
           {
             productId: "product-serum",
-            quantity: 5
-          }
+            quantity: 5,
+          },
         ],
         condition: {
           type: "max_unit_price",
           productId: "product-serum",
-          maxUnitPrice: 40000
+          maxUnitPrice: 40000,
         },
-        status: "pending"
+        status: "pending",
       },
       {
         id: "order-serum-2",
@@ -167,11 +174,11 @@ export function createMockData(now = new Date()): GroupSnapshot {
         items: [
           {
             productId: "product-serum",
-            quantity: 4
-          }
+            quantity: 4,
+          },
         ],
         condition: { type: "unconditional" },
-        status: "pending"
+        status: "pending",
       },
       {
         id: "order-snacks-1",
@@ -180,14 +187,15 @@ export function createMockData(now = new Date()): GroupSnapshot {
         items: [
           {
             productId: "product-crackers",
-            quantity: 3
-          }, {
+            quantity: 3,
+          },
+          {
             productId: "product-nuts",
-            quantity: 2
-          }
+            quantity: 2,
+          },
         ],
         condition: { type: "unconditional" },
-        status: "pending"
+        status: "pending",
       },
       {
         id: "order-snacks-2",
@@ -196,12 +204,12 @@ export function createMockData(now = new Date()): GroupSnapshot {
         items: [
           {
             productId: "product-nuts",
-            quantity: 1
-          }
+            quantity: 1,
+          },
         ],
         condition: { type: "unconditional" },
-        status: "pending"
+        status: "pending",
       },
-    ]
+    ],
   };
 }

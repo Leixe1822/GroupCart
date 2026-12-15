@@ -1,3 +1,7 @@
+/**
+ * 菜單草稿與範本的資料型別。
+ */
+
 import type { DailyCategory, OptionGroup } from "./dailyOrder";
 
 /**

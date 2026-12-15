@@ -3,5 +3,6 @@ export function parseOrderCode(input: string): string | null {
   const value = input.trim();
   const match = value.match(/(?:^|\/)orders\/([^/?#]+)(?:\/manage)?\/?(?:[?#].*)?$/);
   const id = match?.[1] ?? value;
+
   return /^[a-zA-Z0-9-]+$/.test(id) ? id : null;
 }

@@ -1,10 +1,15 @@
 "use client";
 
+/**
+ * V2.2 正式頁面使用的 MUI 主題：字體、斷點與各元件樣式。
+ */
+
 import { createTheme } from "@mui/material/styles";
 import type {} from "./theme";
 import { orderingColors as colors } from "./orderingTokens";
 
 const focusRing = `3px solid ${colors.focus}`;
+
 const focusVisible = { outline: focusRing, outlineOffset: 2 };
 
 /** V2.2 頁面主題。既有 Design System 主題只供 `/design-system` 使用，兩者互不覆寫。 */
@@ -82,7 +87,11 @@ const orderingTheme = createTheme({
           color: colors.ink,
           "&:hover": { backgroundColor: colors.notice, borderColor: colors.ink },
         },
-        text: { minHeight: 0, padding: "6px 0", "&:hover": { backgroundColor: "transparent", textDecoration: "underline" } },
+        text: {
+          minHeight: 0,
+          padding: "6px 0",
+          "&:hover": { backgroundColor: "transparent", textDecoration: "underline" },
+        },
         endIcon: { marginLeft: 3, marginRight: -2, "& > *:nth-of-type(1)": { fontSize: 16 } },
         sizeSmall: { minHeight: 32, padding: "5px 11px", fontSize: 13 },
       },
@@ -92,7 +101,10 @@ const orderingTheme = createTheme({
           style: { borderColor: colors.red, "&:hover": { backgroundColor: colors.redHover } },
         },
         { props: { variant: "text", size: "small" }, style: { padding: "5px 0" } },
-        { props: { variant: "outlined", color: "error" }, style: { color: "#b42332", borderColor: "#b42332" } },
+        {
+          props: { variant: "outlined", color: "error" },
+          style: { color: "#b42332", borderColor: "#b42332" },
+        },
       ],
     },
     MuiPaper: { defaultProps: { elevation: 0 } },
@@ -105,7 +117,10 @@ const orderingTheme = createTheme({
           backgroundColor: colors.paper,
           "&.Mui-focused": focusVisible,
           "&:hover .MuiOutlinedInput-notchedOutline": { borderColor: colors.muted },
-          "&.Mui-focused .MuiOutlinedInput-notchedOutline": { borderColor: colors.focus, borderWidth: 1 },
+          "&.Mui-focused .MuiOutlinedInput-notchedOutline": {
+            borderColor: colors.focus,
+            borderWidth: 1,
+          },
         },
         notchedOutline: { borderColor: colors.fieldLine },
         multiline: { padding: 0 },
@@ -167,15 +182,30 @@ const orderingTheme = createTheme({
     },
     MuiDialog: {
       defaultProps: { fullWidth: true, maxWidth: false },
-      styleOverrides: { paper: { maxWidth: 490, margin: 20, width: "calc(100% - 40px)", maxHeight: "90vh", border: `1px solid ${colors.line}` } },
+      styleOverrides: {
+        paper: {
+          maxWidth: 490,
+          margin: 20,
+          width: "calc(100% - 40px)",
+          maxHeight: "90vh",
+          border: `1px solid ${colors.line}`,
+        },
+      },
     },
-    MuiDialogTitle: { styleOverrides: { root: { fontSize: 16, fontWeight: 700, padding: "20px 20px 10px" } } },
+    MuiDialogTitle: {
+      styleOverrides: { root: { fontSize: 16, fontWeight: 700, padding: "20px 20px 10px" } },
+    },
     MuiDialogContent: { styleOverrides: { root: { padding: "0 20px" } } },
     MuiDialogActions: { styleOverrides: { root: { padding: 20, gap: 8, flexWrap: "wrap" } } },
     MuiAlert: {
       defaultProps: { variant: "outlined" },
       styleOverrides: {
-        root: { backgroundColor: colors.paper, borderRadius: 10, padding: "4px 14px", alignItems: "center" },
+        root: {
+          backgroundColor: colors.paper,
+          borderRadius: 10,
+          padding: "4px 14px",
+          alignItems: "center",
+        },
         message: { minWidth: 0 },
       },
     },

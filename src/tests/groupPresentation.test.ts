@@ -2,15 +2,27 @@ import { describe, expect, test } from "vitest";
 import { createMockData } from "@/mocks/groups";
 import { createMockApi } from "@/services/mockApi";
 import { createGroupStore } from "@/store/groupStore";
-import { formatGroupDeadline, getGroupStatusLabel, getProductProgress, isGroupAcceptingOrders } from "@/lib/groupPresentation";
+import {
+  formatGroupDeadline,
+  getGroupStatusLabel,
+  getProductProgress,
+  isGroupAcceptingOrders,
+} from "@/lib/groupPresentation";
 
 const now = new Date("2030-01-01T00:00:00Z");
 
 describe("團購卡片資料呈現", () => {
   test("各商品依單件容量分別計算，條件式待確認訂單仍占用容量", () => {
     const { groups, orders } = createMockData(now);
-    expect(getProductProgress(groups[0], orders)[0]).toMatchObject({ subscribedQuantity: 4, capacity: 12 });
-    expect(getProductProgress(groups[1], orders)[0]).toMatchObject({ subscribedQuantity: 9, capacity: 12, percentage: 75 });
+    expect(getProductProgress(groups[0], orders)[0]).toMatchObject({
+      subscribedQuantity: 4,
+      capacity: 12,
+    });
+    expect(getProductProgress(groups[1], orders)[0]).toMatchObject({
+      subscribedQuantity: 9,
+      capacity: 12,
+      percentage: 75,
+    });
     expect(getProductProgress(groups[2], orders)).toMatchObject([
       { subscribedQuantity: 3, capacity: 20, percentage: 15 },
       { subscribedQuantity: 3, capacity: 10, percentage: 30 },
@@ -41,7 +53,9 @@ describe("團購卡片資料呈現", () => {
   });
 
   test.each([
-    ["closed", "已結團"], ["completed", "已完成"], ["cancelled", "已取消"],
+    ["closed", "已結團"],
+    ["completed", "已完成"],
+    ["cancelled", "已取消"],
   ] as const)("%s 不列入開放團購且保留正確標籤", (status, label) => {
     const group = { ...createMockData(now).groups[0], status };
     expect(isGroupAcceptingOrders(group, now)).toBe(false);

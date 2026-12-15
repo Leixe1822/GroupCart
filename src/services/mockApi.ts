@@ -1,11 +1,30 @@
+/**
+ * 團購的模擬 API：資料存在記憶體，提供讀取、開團、參團、修改與取消。
+ */
+
 import { createMockRequest } from "./mockRequest";
 import { isDeadlineReached, validateOrderBusiness } from "@/lib/orderValidation";
 import { createMockData } from "@/mocks/groups";
-import { createGroupSchema, createOrderSchema, groupSnapshotSchema, parseInput, updateOrderSchema } from "@/lib/validation";
-import type { CreateGroupInput, CreateOrderInput, GroupSnapshot, Order, UpdateOrderInput } from "@/types/group";
+import {
+  createGroupSchema,
+  createOrderSchema,
+  groupSnapshotSchema,
+  parseInput,
+  updateOrderSchema,
+} from "@/lib/validation";
+import type {
+  CreateGroupInput,
+  CreateOrderInput,
+  GroupSnapshot,
+  Order,
+  UpdateOrderInput,
+} from "@/types/group";
 
-export type MockOperation = "getGroups" | "getGroupById" | "createGroup" | "createOrder" | "updateOrder" | "cancelOrder";
+export type MockOperation =
+  "getGroups" | "getGroupById" | "createGroup" | "createOrder" | "updateOrder" | "cancelOrder";
+
 const DEFAULT_REQUEST_DELAY_MS = 200;
+
 interface MockApiOptions {
   delayMs?: number;
   now?: () => Date;
@@ -13,7 +32,11 @@ interface MockApiOptions {
 }
 
 /** 每個實例擁有獨立資料與失敗控制，測試不必依賴共用全域狀態。 */
-export function createMockApi({ delayMs = DEFAULT_REQUEST_DELAY_MS, now = () => new Date(), initialData }: MockApiOptions = {}) {
+export function createMockApi({
+  delayMs = DEFAULT_REQUEST_DELAY_MS,
+  now = () => new Date(),
+  initialData,
+}: MockApiOptions = {}) {
   let database = parseInput(groupSnapshotSchema, initialData ?? createMockData(now()));
   let idSequence = 0;
   const requests = createMockRequest<MockOperation>(delayMs);
@@ -23,14 +46,20 @@ export function createMockApi({ delayMs = DEFAULT_REQUEST_DELAY_MS, now = () => 
     let id: string;
     do {
       id = `${prefix}-mock-${++idSequence}`;
-    } while (database.groups.some((group) => group.id === id) || database.orders.some((order) => order.id === id));
+    } while (
+      database.groups.some((group) => group.id === id) ||
+      database.orders.some((order) => order.id === id)
+    );
+
     return id;
   };
+
   function assertMemberExists(memberId: string): void {
     if (!database.members.some((member) => member.id === memberId)) {
       throw new Error("團員不存在");
     }
   }
+
   function getEditableOrder(orderId: string): Order {
     const order = database.orders.find((item) => item.id === orderId);
     if (!order) {
@@ -39,14 +68,17 @@ export function createMockApi({ delayMs = DEFAULT_REQUEST_DELAY_MS, now = () => 
     if (order.status !== "pending") {
       throw new Error("僅待確認的訂單可以修改或取消");
     }
+
     return order;
   }
+
   return {
     failNext(operation: MockOperation) {
       requests.failNext(operation);
     },
     async getGroups(): Promise<GroupSnapshot> {
       await simulateRequest("getGroups");
+
       return getSnapshot();
     },
     async getGroupById(groupId: string) {
@@ -57,10 +89,11 @@ export function createMockApi({ delayMs = DEFAULT_REQUEST_DELAY_MS, now = () => 
       }
       const orders = database.orders.filter((order) => order.groupId === groupId);
       const memberIds = new Set([group.hostId, ...orders.map((order) => order.memberId)]);
+
       return structuredClone({
         group,
         orders,
-        members: database.members.filter((member) => memberIds.has(member.id))
+        members: database.members.filter((member) => memberIds.has(member.id)),
       });
     },
     async createGroup(input: CreateGroupInput): Promise<GroupSnapshot> {
@@ -73,13 +106,15 @@ export function createMockApi({ delayMs = DEFAULT_REQUEST_DELAY_MS, now = () => 
       database = {
         ...database,
         groups: [
-          ...database.groups, {
+          ...database.groups,
+          {
             ...validatedInput,
             id: generateId("group"),
-            status: "open"
-          }
-        ]
+            status: "open",
+          },
+        ],
       };
+
       return getSnapshot();
     },
     async createOrder(input: CreateOrderInput): Promise<GroupSnapshot> {
@@ -92,13 +127,15 @@ export function createMockApi({ delayMs = DEFAULT_REQUEST_DELAY_MS, now = () => 
       database = {
         ...database,
         orders: [
-          ...database.orders, {
+          ...database.orders,
+          {
             ...validatedInput,
             id: generateId("order"),
-            status: "pending"
-          }
-        ]
+            status: "pending",
+          },
+        ],
       };
+
       return getSnapshot();
     },
     async updateOrder(orderId: string, input: UpdateOrderInput): Promise<GroupSnapshot> {
@@ -109,11 +146,16 @@ export function createMockApi({ delayMs = DEFAULT_REQUEST_DELAY_MS, now = () => 
       validateOrderBusiness(group, database.orders, validatedInput, now(), existingOrder.id);
       database = {
         ...database,
-        orders: database.orders.map((order) => order.id === orderId ? {
-          ...order,
-          ...validatedInput
-        } : order)
+        orders: database.orders.map((order) =>
+          order.id === orderId
+            ? {
+                ...order,
+                ...validatedInput,
+              }
+            : order,
+        ),
       };
+
       return getSnapshot();
     },
     async cancelOrder(orderId: string): Promise<GroupSnapshot> {
@@ -123,13 +165,18 @@ export function createMockApi({ delayMs = DEFAULT_REQUEST_DELAY_MS, now = () => 
       validateOrderBusiness(group, database.orders, existingOrder, now(), existingOrder.id);
       database = {
         ...database,
-        orders: database.orders.map((order) => order.id === orderId ? {
-          ...order,
-          status: "cancelled"
-        } : order)
+        orders: database.orders.map((order) =>
+          order.id === orderId
+            ? {
+                ...order,
+                status: "cancelled",
+              }
+            : order,
+        ),
       };
+
       return getSnapshot();
-    }
+    },
   };
 }
 

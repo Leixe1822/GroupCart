@@ -1,5 +1,6 @@
 /** 所有金額皆為新臺幣分，日期皆為含時區的 ISO 8601 字串。 */
 export type GroupStatus = "open" | "closed" | "completed" | "cancelled";
+
 export type OrderStatus = "pending" | "confirmed" | "cancelled";
 
 export interface Product {
@@ -77,7 +78,9 @@ export interface Settlement {
 }
 
 export type CreateGroupInput = Omit<Group, "id" | "status">;
+
 export type CreateOrderInput = Omit<Order, "id" | "status">;
+
 export type UpdateOrderInput = Pick<Order, "items" | "condition">;
 
 /** API 回傳同一時間點的資料，避免列表與訂單來自不同版本。 */

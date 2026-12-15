@@ -1,0 +1,5 @@
+node_modules
+.next
+design-reference
+public
+package-lock.json

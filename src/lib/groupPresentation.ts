@@ -1,3 +1,7 @@
+/**
+ * 團購畫面用的計算與格式化：認購進度、狀態文字、截止時間。
+ */
+
 import { isDeadlineReached } from "@/lib/orderValidation";
 import type { Group, Order, Product } from "@/types/group";
 
@@ -22,19 +26,22 @@ export function getProductProgress(group: Group, orders: Order[]): ProductProgre
   return group.products.map((product) => {
     const capacity = product.unitsPerBundle * product.maxBundles;
     const subscribedQuantity = subscribedByProduct.get(product.id) ?? 0;
+
     return {
       product,
       subscribedQuantity,
       capacity,
-      percentage: capacity > 0 ? Math.min(100, subscribedQuantity / capacity * 100) : 0,
+      percentage: capacity > 0 ? Math.min(100, (subscribedQuantity / capacity) * 100) : 0,
     };
   });
 }
 
+/** 團購是否還能認購：狀態為開放且尚未截止。 */
 export function isGroupAcceptingOrders(group: Group, now: Date): boolean {
   return group.status === "open" && !isDeadlineReached(group.deadline, now);
 }
 
+/** 團購狀態的中文文字；開放中但已過截止時間時顯示「已截止」。 */
 export function getGroupStatusLabel(group: Group, now: Date): string {
   const labels = {
     open: "開放認購",
@@ -43,9 +50,11 @@ export function getGroupStatusLabel(group: Group, now: Date): string {
     cancelled: "已取消",
   };
   if (group.status === "open" && isDeadlineReached(group.deadline, now)) return "已截止";
+
   return labels[group.status];
 }
 
+// 固定用台北時區顯示，避免不同裝置時區顯示不一樣
 const deadlineFormatter = new Intl.DateTimeFormat("zh-TW", {
   timeZone: "Asia/Taipei",
   year: "numeric",

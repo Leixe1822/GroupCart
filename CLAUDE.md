@@ -29,15 +29,15 @@
 
 Next.js 16 App Router、React 19、TypeScript strict、MUI 9、Zustand、Zod、Vitest。不更換技術棧、不安裝新套件、不調整版本。
 
-| 目錄 | 職責 |
-|---|---|
-| `src/app` | 路由；預設為 Server Component |
-| `src/components` | 呈現與互動；`shared` 為跨頁共用元件 |
-| `src/lib` | 驗證、金額、彙整、菜單草稿、匯入與結算等純函式 |
-| `src/store` | Zustand 狀態與請求鎖 |
-| `src/services` | Mock API；日常訂單與菜單範本存於 localStorage，團購存於記憶體 |
-| `src/mocks` | 團購展示資料與內建菜單範本 |
-| `src/types` | 資料型別；金額一律為新臺幣「分」的整數 |
+| 目錄             | 職責                                                          |
+| ---------------- | ------------------------------------------------------------- |
+| `src/app`        | 路由；預設為 Server Component                                 |
+| `src/components` | 呈現與互動；`shared` 為跨頁共用元件                           |
+| `src/lib`        | 驗證、金額、彙整、菜單草稿、匯入與結算等純函式                |
+| `src/store`      | Zustand 狀態與請求鎖                                          |
+| `src/services`   | Mock API；日常訂單與菜單範本存於 localStorage，團購存於記憶體 |
+| `src/mocks`      | 團購展示資料與內建菜單範本                                    |
+| `src/types`      | 資料型別；金額一律為新臺幣「分」的整數                        |
 
 優先重用現有元件與業務邏輯。客製化選項一律使用通用的 `OptionGroup`／`OptionValue`，不得硬編碼甜度或冰量。
 

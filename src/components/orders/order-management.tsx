@@ -1,10 +1,19 @@
 "use client";
+
+/**
+ * 單筆訂單管理內容：統計、明細、收款、複製店家訂單文字、截單與完成。
+ */
+
 import { Alert, Box, Button, Typography } from "@mui/material";
 import WorkspaceShell from "@/components/layout/workspace-shell";
 import RouteButton from "@/components/route-button";
 import { useCopy } from "@/components/shared/copy-feedback";
 import StatusTag from "@/components/shared/status-tag";
-import { formatParticipantDetails, formatStoreSummary, orderStatusLabels } from "@/lib/dailyOrderPresentation";
+import {
+  formatParticipantDetails,
+  formatStoreSummary,
+  orderStatusLabels,
+} from "@/lib/dailyOrderPresentation";
 import { formatGroupDeadline } from "@/lib/groupPresentation";
 import { useDailyOrderStore } from "@/store/dailyOrderStore";
 import MockIdentity from "./mock-identity";
@@ -17,47 +26,144 @@ export default function OrderManagement({ id }: { id: string }) {
   const { order, status, isHost } = useOrder(id);
   const { setStatus, setPayment, isLoading, error } = useDailyOrderStore();
   const { copy, feedback } = useCopy();
-  if (!order || !status) return <WorkspaceShell><OrderUnavailable id={id} /></WorkspaceShell>;
+
+  if (!order || !status)
+    return (
+      <WorkspaceShell>
+        <OrderUnavailable id={id} />
+      </WorkspaceShell>
+    );
+
+  // 已完成或已取消的訂單不能再改狀態
   const isEnded = status === "completed" || status === "cancelled";
-  const hostName = order.participants.find(member => member.id === order.hostId)?.nickname ?? (isHost ? "我" : "模擬發起人");
+  const hostName =
+    order.participants.find((member) => member.id === order.hostId)?.nickname ??
+    (isHost ? "我" : "模擬發起人");
   const actionRowStyle = { display: "flex", flexWrap: "wrap", gap: "12px" };
 
-  return <WorkspaceShell>
-    <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "12px" }}>
-      <Box sx={{ minWidth: 0 }}>
-        <Typography variant="caption" color="textSecondary" component="p">ORDER MANAGEMENT</Typography>
-        <Typography variant="h1" sx={{ mb: "8px" }}>{order.name}</Typography>
-        <Typography variant="caption" color="textSecondary" component="p">發起人：{hostName}・{order.storeName}・{formatGroupDeadline(order.deadline)} 截單</Typography>
+  return (
+    <WorkspaceShell>
+      <Box
+        sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "12px" }}
+      >
+        <Box sx={{ minWidth: 0 }}>
+          <Typography variant="caption" color="textSecondary" component="p">
+            ORDER MANAGEMENT
+          </Typography>
+          <Typography variant="h1" sx={{ mb: "8px" }}>
+            {order.name}
+          </Typography>
+          <Typography variant="caption" color="textSecondary" component="p">
+            發起人：{hostName}・{order.storeName}・{formatGroupDeadline(order.deadline)} 截單
+          </Typography>
+        </Box>
+        <Box
+          sx={{
+            display: "flex",
+            flexDirection: { xs: "column", sm: "row" },
+            alignItems: "center",
+            gap: "12px",
+            flexShrink: 0,
+          }}
+        >
+          <StatusTag tone={status === "open" ? "success" : "neutral"}>
+            {orderStatusLabels[status]}
+          </StatusTag>
+          {isHost && (
+            <Button
+              variant="contained"
+              size="small"
+              disabled={order.lines.length === 0}
+              onClick={() =>
+                void copy(formatParticipantDetails(order), "已複製參與者明細，可貼到試算表或訊息")
+              }
+            >
+              匯出訂單
+            </Button>
+          )}
+        </Box>
       </Box>
-      <Box sx={{ display: "flex", flexDirection: { xs: "column", sm: "row" }, alignItems: "center", gap: "12px", flexShrink: 0 }}>
-        <StatusTag tone={status === "open" ? "success" : "neutral"}>{orderStatusLabels[status]}</StatusTag>
-        {isHost && <Button variant="contained" size="small" disabled={order.lines.length === 0} onClick={() => void copy(formatParticipantDetails(order), "已複製參與者明細，可貼到試算表或訊息")}>匯出訂單</Button>}
-      </Box>
-    </Box>
-    {error && <Alert severity="error" sx={{ mt: "14px" }}>{error}</Alert>}
-    {!isHost ? <Alert severity="warning" sx={{ my: "20px" }}>只有發起人可以管理此訂單。請切回發起人的模擬身分。</Alert> : <>
-      {order.note && <Typography color="textSecondary" sx={{ mt: "10px" }}>備註：{order.note}</Typography>}
-      <OrderDashboard
-        order={order}
-        isLoading={isLoading}
-        canChangePayment={!isEnded}
-        onPaymentChange={(memberId, payment) => void setPayment(id, memberId, payment)}
-      />
-      <Box sx={{ ...actionRowStyle, mt: "30px" }}>
-        <Button variant="outlined" onClick={() => void copy(formatStoreSummary(order), "已複製店家訂單")}>複製訂單</Button>
-        <Button variant="outlined" onClick={() => void copy(`${window.location.origin}/orders/${order.id}`, "已複製分享連結，可貼到 LINE 群組")}>分享訂單</Button>
-        <RouteButton href={`/orders/${id}`} variant="outlined">前往參與訂購</RouteButton>
-        <ReopenOrderButton orderId={id} />
-      </Box>
-      {feedback}
-      {!isEnded && <Box sx={{ ...actionRowStyle, mt: "12px" }}>
-        {status === "open"
-          ? <Button variant="contained" disabled={isLoading} onClick={() => void setStatus(id, "closed")}>截止訂購</Button>
-          : <Button variant="contained" disabled={isLoading} onClick={() => void setStatus(id, "completed")}>標記已完成</Button>}
-        <Button variant="outlined" color="error" disabled={isLoading} onClick={() => void setStatus(id, "cancelled")}>取消訂單</Button>
-      </Box>}
-      <Typography variant="caption" color="textSecondary" component="p" sx={{ mt: "16px" }}>訂單代碼：{order.id}</Typography>
-    </>}
-    <MockIdentity />
-  </WorkspaceShell>;
+      {error && (
+        <Alert severity="error" sx={{ mt: "14px" }}>
+          {error}
+        </Alert>
+      )}
+      {!isHost ? (
+        <Alert severity="warning" sx={{ my: "20px" }}>
+          只有發起人可以管理此訂單。請切回發起人的模擬身分。
+        </Alert>
+      ) : (
+        <>
+          {order.note && (
+            <Typography color="textSecondary" sx={{ mt: "10px" }}>
+              備註：{order.note}
+            </Typography>
+          )}
+          <OrderDashboard
+            order={order}
+            isLoading={isLoading}
+            canChangePayment={!isEnded}
+            onPaymentChange={(memberId, payment) => void setPayment(id, memberId, payment)}
+          />
+          <Box sx={{ ...actionRowStyle, mt: "30px" }}>
+            <Button
+              variant="outlined"
+              onClick={() => void copy(formatStoreSummary(order), "已複製店家訂單")}
+            >
+              複製訂單
+            </Button>
+            <Button
+              variant="outlined"
+              onClick={() =>
+                void copy(
+                  `${window.location.origin}/orders/${order.id}`,
+                  "已複製分享連結，可貼到 LINE 群組",
+                )
+              }
+            >
+              分享訂單
+            </Button>
+            <RouteButton href={`/orders/${id}`} variant="outlined">
+              前往參與訂購
+            </RouteButton>
+            <ReopenOrderButton orderId={id} />
+          </Box>
+          {feedback}
+          {!isEnded && (
+            <Box sx={{ ...actionRowStyle, mt: "12px" }}>
+              {status === "open" ? (
+                <Button
+                  variant="contained"
+                  disabled={isLoading}
+                  onClick={() => void setStatus(id, "closed")}
+                >
+                  截止訂購
+                </Button>
+              ) : (
+                <Button
+                  variant="contained"
+                  disabled={isLoading}
+                  onClick={() => void setStatus(id, "completed")}
+                >
+                  標記已完成
+                </Button>
+              )}
+              <Button
+                variant="outlined"
+                color="error"
+                disabled={isLoading}
+                onClick={() => void setStatus(id, "cancelled")}
+              >
+                取消訂單
+              </Button>
+            </Box>
+          )}
+          <Typography variant="caption" color="textSecondary" component="p" sx={{ mt: "16px" }}>
+            訂單代碼：{order.id}
+          </Typography>
+        </>
+      )}
+      <MockIdentity />
+    </WorkspaceShell>
+  );
 }

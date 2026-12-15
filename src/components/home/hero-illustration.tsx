@@ -1,3 +1,7 @@
+/**
+ * 團購頁主視覺插畫：十個圖層疊在一起，各自有不同的漂浮動畫。
+ */
+
 import Image from "next/image";
 import styles from "./hero-illustration.module.css";
 

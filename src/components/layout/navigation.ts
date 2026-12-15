@@ -1,3 +1,7 @@
+/**
+ * 導覽列的項目清單，以及判斷目前頁面屬於哪個項目的規則。
+ */
+
 export const navigationItems = [
   { href: "/", label: "首頁" },
   { href: "/groups", label: "探索團購" },
@@ -5,13 +9,18 @@ export const navigationItems = [
   { href: "/orders/create", label: "建立訂單" },
 ];
 
+/** 判斷導覽項目是否要顯示為「目前頁面」；子頁面會歸屬到對應的上層項目。 */
 export function isNavigationActive(pathname: string, href: string): boolean {
   if (href === "/orders/create") return pathname === href || pathname.startsWith(`${href}/`);
-  if (href === "/orders") return pathname === "/history" || pathname === href || (pathname.startsWith("/orders/") && !pathname.startsWith("/orders/create"));
-  if (href === "/groups") {
-    return pathname === href || (
-      pathname.startsWith(`${href}/`) && pathname !== "/groups/create"
+  if (href === "/orders")
+    return (
+      pathname === "/history" ||
+      pathname === href ||
+      (pathname.startsWith("/orders/") && !pathname.startsWith("/orders/create"))
     );
+  if (href === "/groups") {
+    return pathname === href || (pathname.startsWith(`${href}/`) && pathname !== "/groups/create");
   }
+
   return pathname === href;
 }

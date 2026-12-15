@@ -6,13 +6,14 @@ import { createMockData } from "@/mocks/groups";
 import { FeaturedGroupsContent } from "@/components/home/featured-groups";
 import GroupCard from "@/components/groups/group-card";
 import HeroSection from "@/components/home/hero-section";
-import FeatureSection from "@/components/home/feature-section";
 import Navbar from "@/components/layout/navbar";
 import Footer from "@/components/layout/footer";
 import { isNavigationActive } from "@/components/layout/navigation";
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/orders/create" }));
+
 const now = new Date("2030-01-01T00:00:00Z");
+
 const snapshot = createMockData(now);
 
 function renderGroups(overrides: Partial<Parameters<typeof FeaturedGroupsContent>[0]> = {}) {
@@ -69,7 +70,9 @@ describe("首頁團購展示狀態", () => {
 
   test("卡片包含商品、可存取進度、截止時間與正確團購連結", () => {
     const html = renderToStaticMarkup(
-      <ThemeProvider theme={theme}><GroupCard group={snapshot.groups[0]} orders={snapshot.orders} now={now} /></ThemeProvider>,
+      <ThemeProvider theme={theme}>
+        <GroupCard group={snapshot.groups[0]} orders={snapshot.orders} now={now} />
+      </ThemeProvider>,
     );
     expect(html).toContain("虛構清新洗髮精");
     expect(html).toContain('aria-valuetext="已認購 4 件，上限 12 件"');
@@ -80,32 +83,43 @@ describe("首頁團購展示狀態", () => {
 
 describe("首頁與全站導覽", () => {
   test.each([
-    ["/", "/", true], ["/groups", "/groups", true],
+    ["/", "/", true],
+    ["/groups", "/groups", true],
     ["/groups/group-shampoo", "/groups", true],
     ["/groups/group-shampoo/settlement", "/groups", true],
-    ["/groups/create", "/groups", false], ["/groups/create", "/groups/create", true],
-    ["/design-system", "/", false], ["/groups-other", "/groups", false],
+    ["/groups/create", "/groups", false],
+    ["/groups/create", "/groups/create", true],
+    ["/design-system", "/", false],
+    ["/groups-other", "/groups", false],
   ])("路徑 %s 對導覽 %s 的選取狀態為 %s", (pathname, href, expected) => {
     expect(isNavigationActive(pathname, href)).toBe(expected);
   });
 
   // V2.2 定稿的手機版直接列出四個入口並換行，不再收合為彈出選單。
   test("導覽標記目前頁面，且所有寬度都直接列出四個入口", () => {
-    const html = renderToStaticMarkup(<ThemeProvider theme={theme}><Navbar /></ThemeProvider>);
+    const html = renderToStaticMarkup(
+      <ThemeProvider theme={theme}>
+        <Navbar />
+      </ThemeProvider>,
+    );
     expect(html).toContain('aria-current="page"');
     expect(html).toContain('aria-label="主要導覽"');
-    for (const href of ["/", "/groups", "/orders", "/orders/create"]) expect(html).toContain(`href="${href}"`);
-    expect(html).not.toContain('aria-haspopup');
+    for (const href of ["/", "/groups", "/orders", "/orders/create"])
+      expect(html).toContain(`href="${href}"`);
+    expect(html).not.toContain("aria-haspopup");
     expect(html).not.toContain('href="/design-system"');
   });
 
-  test("首頁說明目前功能狀態，插畫與 CTA 可存取", () => {
-    const html = renderToStaticMarkup(<ThemeProvider theme={theme}><HeroSection /><FeatureSection /><Footer /></ThemeProvider>);
+  test("團購 Hero 說明目前功能狀態，插畫與 CTA 可存取", () => {
+    const html = renderToStaticMarkup(
+      <ThemeProvider theme={theme}>
+        <HeroSection />
+        <Footer />
+      </ThemeProvider>,
+    );
     expect(html).toContain('href="/groups#featured-title"');
     expect(html).toContain('href="/groups/create"');
     expect(html).toContain('src="/images/hero/group-card.png"');
-    expect(html).toContain("優惠引擎規劃中");
-    expect(html).toContain("條件判定與結算規劃中");
     expect(html).toContain("模擬資料展示，非正式多人服務");
     expect(html).not.toContain('href="#"');
   });

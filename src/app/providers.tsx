@@ -15,6 +15,7 @@ import orderingTheme from "@/theme/orderingTheme";
 export default function Providers({ children }: { children: ReactNode }) {
   // 品牌規範頁維持原主題，其餘頁面採用 V2.2 定稿主題，避免為了新版面改動既有 Design System。
   const isDesignSystemPage = usePathname().startsWith("/design-system");
+
   const theme = isDesignSystemPage ? designSystemTheme : orderingTheme;
 
   return (

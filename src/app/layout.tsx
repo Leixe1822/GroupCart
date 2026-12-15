@@ -1,3 +1,7 @@
+/**
+ * 全站根版面：設定網頁標題與描述，包上主題 Providers、導覽列、主要內容區與頁尾。
+ */
+
 import type { Metadata } from "next";
 import Box from "@mui/material/Box";
 import Navbar from "@/components/layout/navbar";
@@ -17,6 +21,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Providers>
           <Box sx={{ minHeight: "100dvh", display: "flex", flexDirection: "column" }}>
             <Box
+              // 「跳至主要內容」連結：平常隱藏，鍵盤使用者按 Tab 時才出現
               component="a"
               href="#main-content"
               sx={{

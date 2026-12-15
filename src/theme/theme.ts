@@ -1,5 +1,9 @@
 "use client";
 
+/**
+ * 原始品牌 Design System 主題，只給 /design-system 頁面使用。
+ */
+
 import { createTheme } from "@mui/material/styles";
 
 const colors = {
@@ -37,8 +41,11 @@ declare module "@mui/material/styles" {
 }
 
 const focusRing = `3px solid ${colors.info}`;
+
 const hardShadow = `4px 4px 0 ${colors.text}`;
+
 const focusVisible = { outline: focusRing, outlineOffset: 3 };
+
 const heading = { fontWeight: 800, lineHeight: 1.3, letterSpacing: "-0.02em" };
 
 const theme = createTheme({
@@ -83,9 +90,9 @@ const theme = createTheme({
     MuiCssBaseline: {
       styleOverrides: {
         body: { overflowWrap: "anywhere" },
-        "a": { color: colors.primaryDark, textUnderlineOffset: "0.2em" },
+        a: { color: colors.primaryDark, textUnderlineOffset: "0.2em" },
         ":focus-visible": focusVisible,
-        "nav": { display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8 },
+        nav: { display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8 },
         "nav a": { display: "inline-flex", alignItems: "center", minHeight: 44 },
         "@media (prefers-reduced-motion: reduce)": {
           "*, *::before, *::after": {
@@ -138,8 +145,14 @@ const theme = createTheme({
         outlined: {
           borderWidth: 1,
           "&:hover": { backgroundColor: colors.accent },
-          "&.MuiButton-colorPrimary:not(.Mui-disabled)": { color: colors.primaryDark, borderColor: colors.primaryDark },
-          "&.MuiButton-colorSecondary:not(.Mui-disabled)": { color: colors.info, borderColor: colors.info },
+          "&.MuiButton-colorPrimary:not(.Mui-disabled)": {
+            color: colors.primaryDark,
+            borderColor: colors.primaryDark,
+          },
+          "&.MuiButton-colorSecondary:not(.Mui-disabled)": {
+            color: colors.info,
+            borderColor: colors.info,
+          },
         },
         text: {
           "&.MuiButton-colorPrimary:not(.Mui-disabled)": { color: colors.primaryDark },
@@ -177,7 +190,10 @@ const theme = createTheme({
           "&:hover .MuiOutlinedInput-notchedOutline": { borderColor: colors.text },
           "&.Mui-focused": { outline: focusRing, outlineOffset: 3 },
           "&.Mui-focused .MuiOutlinedInput-notchedOutline": { borderColor: colors.info },
-          "&.Mui-error .MuiOutlinedInput-notchedOutline": { borderColor: colors.error, borderWidth: 2 },
+          "&.Mui-error .MuiOutlinedInput-notchedOutline": {
+            borderColor: colors.error,
+            borderWidth: 2,
+          },
           "&.Mui-disabled": { backgroundColor: colors.disabled },
         },
         notchedOutline: { borderColor: colors.muted },

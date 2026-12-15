@@ -1,18 +1,18 @@
 <!-- BEGIN:nextjs-agent-rules -->
 
-## 此版本與你熟悉的 Next.js 不同
+## This is NOT the Next.js you know
 
-此版本包含不相容的變更，API、慣例及檔案結構可能與訓練資料不同。撰寫程式碼前，請先閱讀 `node_modules/next/dist/docs/` 中的相關指引。此路徑以本檔案所在目錄為基準；在 monorepo 中，專案根目錄不一定能直接找到 `next` 套件。請留意棄用通知。
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
 
-原始指引區塊由 `next dev` 寫入並重新加入，可在 `node_modules/next/dist/server/lib/generate-agent-files.js` 確認。將該區塊從差異中移除，只會再次產生未提交的變更；將它與工作內容一起提交，才能保持工作目錄乾淨。這段說明不代表授權 AI 自動執行 Git Commit 或 Push。
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
 
 <!-- BEGIN:nextjs-agent-upgrade -->
 
-## Next.js 升級提醒
+## Next.js upgrade reminders
 
-專案已安裝的 Next.js CLI 在 `next dev` 或 `next build` 期間顯示的升級提醒，屬於 `experimental.agentUpgrade` 工作流程。請遵循提醒中的指示，同時尊重使用者拒絕升級的要求。
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
 
@@ -50,6 +50,14 @@
 - 型別保持清楚直觀，在函式邊界與重要業務邏輯提供適當型別，不使用不必要的複雜泛型或型別技巧。
 - 正確區分 Server Component 與 Client Component；不重複儲存可推導的狀態，不加入不必要的 `useEffect`、`useMemo`、`useCallback`，不進行缺乏實際需求的提前最佳化。
 
+### 排版與檔案說明
+
+- 每個檔案開頭用一段 `/** ... */` 說明用途；匯出的函式、元件與重要邏輯加上中文註解。
+- import、常數、hooks、衍生資料、事件處理與 `return` 之間空一行分段。
+- 完成修改後執行 `npm run format`（Prettier，每行最多 100 字元），不手動調整縮排。
+- 一行只做一件事；複合條件拆成具名的布林變數（例如 `isMissingRequired`）。
+- 未使用的檔案、元件與素材直接移除；設計參考圖放在 `design-reference/`，不放進 `public/`。
+
 ### 註釋、測試與修改範圍
 
 - 註釋遵循上方語言規範，說明重要規則、設計原因、資料流向及邊界條件，不逐行重述程式碼；修改行為時同步更新註釋與文件。
@@ -63,7 +71,7 @@
 - 團購拼單是次要功能，保留在 `/groups` 與原有建立、詳細、結算路由；不得讓團購優惠成為日常訂購的必要門檻。
 - 首頁使用飲料與便當 Hero，團購頁保留原購物袋 Hero 及十個圖層動畫；兩套素材不得互相覆蓋、重新生成或任意重繪。
 - 頁面版面以 `design-reference/GroupCart-UI-Prototype-V2.2.html` 為唯一依據，對照與差異見 `docs/UI_LAYOUT.md`；頁面主題使用 `src/theme/orderingTheme.ts`，`src/theme/theme.ts` 僅供 `/design-system`。
-- 日常 Hero 插畫母版為 `public/images/daily-hero/hero-reference.png`，比例與座標依 `layout.json`；遮擋素材不得大幅獨立移動。
+- 日常 Hero 插畫母版為 `design-reference/daily-hero/hero-reference.png`，比例與座標依 `layout.json`；遮擋素材不得大幅獨立移動。
 - 不得任意修改 `/design-system`、既有 theme、design tokens 與元件樣式。
 - 優先重用既有型別、截止判斷、Zod、Mock API 延遲與錯誤處理、Zustand 及共用元件。兩種情境保留不同商業規則，不複製整套團購模型。
 - Mock API 身分切換、瀏覽器儲存及付款標記皆為展示功能，不得宣稱為真實多人後端、正式授權或金流。
