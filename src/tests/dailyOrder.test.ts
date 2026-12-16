@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 import { createDailyOrderApi } from "@/services/dailyOrderApi";
 import { createDailyOrderStore } from "@/store/dailyOrderStore";
 import { priceDailyLine } from "@/lib/dailyOrderValidation";
-import { summarizeDailyOrder, totalDailyLines } from "@/lib/dailyOrderPresentation";
+import { getHostName, summarizeDailyOrder, totalDailyLines } from "@/lib/dailyOrderPresentation";
 import type { DailyOrderInput, DailyLineInput } from "@/types/dailyOrder";
 
 const now = new Date("2030-01-01T00:00:00Z");
@@ -183,6 +183,41 @@ describe("日常訂購金額與業務規則", () => {
     expect(next.products).toEqual(input.products);
     expect(next.participants).toEqual([]);
     expect(next.lines).toEqual([]);
+  });
+  test("建立時填寫的發起人名字會存下來，並優先於參與暱稱", async () => {
+    let saved: string | null = null;
+    const api = createDailyOrderApi({
+      delayMs: 0,
+      now: () => now,
+      storage: {
+        read: () => saved,
+        write: (value) => {
+          saved = value;
+        },
+      },
+    });
+    const { id } = await api.create({ ...input, hostName: " Lexie " }, "host");
+    await api.join(id, "host", "小美");
+
+    const order = await api.get(id);
+    expect(order.hostName).toBe("Lexie");
+    expect(getHostName(order)).toBe("Lexie");
+    await expect(api.create({ ...input, hostName: " " }, "host")).rejects.toThrow();
+  });
+  test("舊訂單沒有發起人名字時，依序改用參與暱稱與「發起人」", async () => {
+    const { api, id } = await setup();
+    expect(getHostName(await api.get(id))).toBe("發起人");
+
+    await api.join(id, "host", "小美");
+    expect(getHostName(await api.get(id))).toBe("小美");
+  });
+  test("再次開單沿用發起人名字", async () => {
+    const { api } = await setup();
+    const previous = await api.create({ ...input, hostName: "Lexie" }, "host");
+    const next = await api.reopen(previous.id, "host", input.deadline);
+
+    expect(next.hostName).toBe("Lexie");
+    expect((await api.get(next.id)).hostName).toBe("Lexie");
   });
   test("只有發起人可以刪除已結束的訂單，刪除後不再出現在清單", async () => {
     const { api, id } = await setup();

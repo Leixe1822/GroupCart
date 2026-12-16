@@ -14,6 +14,7 @@ import StatusTag from "@/components/shared/status-tag";
 import {
   formatParticipantDetails,
   formatStoreSummary,
+  getHostName,
   orderStatusLabels,
 } from "@/lib/dailyOrderPresentation";
 import { formatGroupDeadline } from "@/lib/groupPresentation";
@@ -40,9 +41,6 @@ export default function OrderManagement({ id }: { id: string }) {
 
   // 已完成或已取消的訂單不能再改狀態
   const isEnded = status === "completed" || status === "cancelled";
-  const hostName =
-    order.participants.find((member) => member.id === order.hostId)?.nickname ??
-    (isHost ? "我" : "模擬發起人");
   const actionRowStyle = { display: "flex", flexWrap: "wrap", gap: "12px" };
 
   return (
@@ -58,7 +56,8 @@ export default function OrderManagement({ id }: { id: string }) {
             {order.name}
           </Typography>
           <Typography variant="caption" color="textSecondary" component="p">
-            發起人：{hostName}・{order.storeName}・{formatGroupDeadline(order.deadline)} 截單
+            發起人：{getHostName(order)}・{order.storeName}・{formatGroupDeadline(order.deadline)}{" "}
+            截單
           </Typography>
         </Box>
         <Box

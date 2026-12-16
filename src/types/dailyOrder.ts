@@ -39,6 +39,8 @@ export interface DailyOrderInput {
   deadline: string;
   note: string;
   products: MenuProduct[];
+  /** 發起人的名字；選填是為了相容沒有這個欄位的舊訂單。 */
+  hostName?: string;
   /** 菜單照片（data URL，最多 3 張）；讓同事對照實體菜單。 */
   menuImages?: string[];
 }

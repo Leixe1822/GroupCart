@@ -42,6 +42,8 @@ export const optionGroupSchema = z
     "預設選項無效",
   );
 
+export const nicknameSchema = requiredTextSchema.max(40, "暱稱最多 40 字");
+
 /** 建立日常訂單時的輸入格式。 */
 export const dailyOrderInputSchema = z.object({
   name: requiredTextSchema,
@@ -60,6 +62,7 @@ export const dailyOrderInputSchema = z.object({
     )
     .min(1, "至少需要一個菜單品項")
     .refine(uniqueIds, "品項代碼不可重複"),
+  hostName: nicknameSchema.optional(),
   menuImages: z
     .array(imageDataUrlSchema, { error: "圖片清單必須是陣列" })
     .max(MAX_MENU_IMAGES, `菜單照片最多 ${MAX_MENU_IMAGES} 張`)
@@ -76,8 +79,6 @@ export const dailyLineInputSchema = z.object({
   selections: z.record(z.string({ error: "請輸入文字" }), z.array(requiredTextSchema)),
   note: z.string({ error: "請輸入文字" }).trim(),
 });
-
-export const nicknameSchema = requiredTextSchema.max(40, "暱稱最多 40 字");
 
 /** 訂單必須還在訂購中且未截止，才能新增或修改明細。 */
 export function assertDailyOpen(order: DailyOrder, now: Date) {

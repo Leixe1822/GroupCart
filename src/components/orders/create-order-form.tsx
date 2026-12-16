@@ -40,6 +40,7 @@ const categoryOptions: [DailyCategory, string][] = [
 
 interface BasicInfo {
   name: string;
+  hostName: string;
   storeName: string;
   category: DailyCategory;
   deadline: string;
@@ -58,6 +59,7 @@ function createInitialMenu(category: DailyCategory): MenuDraft {
 /** 檢查第一步的必填欄位與截止時間；null 代表可以進入下一步。 */
 function getBasicInfoError(info: BasicInfo): string | null {
   if (!info.name.trim()) return "請填寫訂單名稱";
+  if (!info.hostName.trim()) return "請填寫你的名字";
   if (!info.storeName.trim()) return "請填寫店家名稱";
 
   return getDeadlineError(info.deadline, new Date());
@@ -97,6 +99,7 @@ export function CreateOrderWizard({
 
   const [info, setInfo] = useState<BasicInfo>(() => ({
     name: "",
+    hostName: "",
     storeName: "",
     category: initialCategory,
     deadline: getDefaultDeadline(new Date()),
@@ -204,6 +207,15 @@ export function CreateOrderWizard({
                 onChange={(event) => setInfo({ ...info, name: event.target.value })}
               />
             </Field>
+            <Field label="你的名字（發起人）*">
+              <TextField
+                required
+                value={info.hostName}
+                placeholder="例如：Lexie"
+                onChange={(event) => setInfo({ ...info, hostName: event.target.value })}
+                slotProps={{ htmlInput: { maxLength: 40 } }}
+              />
+            </Field>
             <Field label="店家名稱 *">
               <TextField
                 required
@@ -278,6 +290,7 @@ function ConfirmStep({
 }) {
   const details = [
     ["訂單名稱", info.name],
+    ["發起人", info.hostName],
     ["店家名稱", info.storeName],
     ["分類", dailyCategories[info.category]],
     ["截單時間", deadlineText],

@@ -32,6 +32,13 @@ export function effectiveDailyStatus(order: DailyOrder, now = new Date()) {
     : order.status;
 }
 
+/** 發起人的顯示名稱：優先用建立訂單時填的名字，舊訂單改用發起人的參與暱稱。 */
+export function getHostName(order: DailyOrder): string {
+  const host = order.participants.find((member) => member.id === order.hostId);
+
+  return order.hostName ?? host?.nickname ?? "發起人";
+}
+
 /** 把「分」轉成畫面顯示的金額，例如 6500 → NT$65。 */
 export const formatMoney = (amount: number) =>
   `NT$${(amount / 100).toLocaleString("zh-TW", { maximumFractionDigits: 2 })}`;
