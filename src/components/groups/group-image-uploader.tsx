@@ -137,6 +137,7 @@ export default function GroupImageUploader({
 
             <IconButton
               size="small"
+              disabled={isProcessing}
               aria-label={`移除第 ${index + 1} 張照片`}
               onClick={() => removeImage(index)}
               sx={{
