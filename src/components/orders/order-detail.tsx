@@ -4,7 +4,7 @@
  * 點餐頁內容：選擇品項加入購物車、確認後送出，並可修改或取消自己的明細。
  */
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Alert, Box, Button, Typography } from "@mui/material";
 import RouteButton from "@/components/route-button";
 import { useCopy } from "@/components/shared/copy-feedback";
@@ -15,6 +15,7 @@ import {
   dailyCategories,
   describeLine,
   formatMoney,
+  getHostName,
   orderStatusLabels,
   totalDailyLines,
 } from "@/lib/dailyOrderPresentation";
@@ -26,6 +27,7 @@ import type { GroupStatus } from "@/types/group";
 import MockIdentity from "./mock-identity";
 import OrderCheckout, { type CartItemView } from "./order-checkout";
 import OrderMenuForm from "./order-menu-form";
+import OrderSubmittedCard from "./order-submitted-card";
 import OrderUnavailable from "./order-unavailable";
 import { useOrder } from "./use-order";
 import MenuPhotos from "./menu-photos";
@@ -87,12 +89,25 @@ export function ParticipantOrder({
 
   const [editingId, setEditingId] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
+  // 已有明細時菜單預設收合，按「再點一份」才展開
+  const [isMenuExpanded, setIsMenuExpanded] = useState(false);
+  const submittedTitleRef = useRef<HTMLHeadingElement>(null);
+  const shouldScrollToSubmitted = useRef(false);
   const { copy, feedback } = useCopy();
+
+  // 送出當下仍是確認畫面，要等切回點餐頁、區塊出現後才能捲動
+  useEffect(() => {
+    if (isCheckout || !shouldScrollToSubmitted.current) return;
+    shouldScrollToSubmitted.current = false;
+    submittedTitleRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [isCheckout]);
 
   const isOpen = status === "open";
   const member = order.participants.find((item) => item.id === memberId);
   const myLines = order.lines.filter((line) => line.memberId === memberId);
   const editingLine = myLines.find((line) => line.id === editingId && line.status === "active");
+  const hasActiveLines = myLines.some((line) => line.status === "active");
+  const isMenuVisible = !hasActiveLines || isMenuExpanded || Boolean(editingLine);
   const cartViews = cart.map((item) => toCartView(order, item));
   const cartAmount = cartViews.reduce((sum, item) => sum + item.amount, 0);
 
@@ -113,8 +128,9 @@ export function ParticipantOrder({
           }));
           if (!(await submitCart(order.id, nickname, lines))) return;
           setCart([]);
+          setIsMenuExpanded(false);
+          shouldScrollToSubmitted.current = true;
           setIsCheckout(false);
-          setNotice("已送出訂購，截單前都可以修改。");
         }}
       />
     );
@@ -160,7 +176,7 @@ export function ParticipantOrder({
             {error}
           </Alert>
         )}
-        {isOpen ? (
+        {isOpen && isMenuVisible && (
           <OrderMenuForm
             key={editingLine?.id ?? "new"}
             order={order}
@@ -180,9 +196,13 @@ export function ParticipantOrder({
               }
             }}
           />
-        ) : (
-          <Alert severity="info">訂單已截止或結束，無法新增、修改及取消個人訂購。</Alert>
         )}
+        {isOpen && !isMenuVisible && (
+          <Button variant="outlined" onClick={() => setIsMenuExpanded(true)}>
+            再點一份
+          </Button>
+        )}
+        {!isOpen && <Alert severity="info">訂單已截止或結束，無法新增、修改及取消個人訂購。</Alert>}
 
         {isOpen && cart.length > 0 && (
           <Box
@@ -235,9 +255,22 @@ export function ParticipantOrder({
             aria-labelledby="submitted-title"
             sx={{ borderTop: 1, borderColor: "divider", mt: "20px", pt: "20px" }}
           >
-            <Typography id="submitted-title" variant="h3" component="h2" sx={{ mb: "10px" }}>
+            <Typography
+              id="submitted-title"
+              ref={submittedTitleRef}
+              variant="h3"
+              component="h2"
+              sx={{ mb: "10px" }}
+            >
               已送出的訂購・{formatMoney(totalDailyLines(myLines))}
             </Typography>
+            {hasActiveLines && status !== "cancelled" && (
+              <OrderSubmittedCard
+                amount={totalDailyLines(myLines)}
+                hostName={getHostName(order)}
+                editableUntil={isOpen ? formatGroupDeadline(order.deadline) : undefined}
+              />
+            )}
             {myLines.map((line) => {
               const isActive = line.status === "active";
 
