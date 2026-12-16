@@ -11,12 +11,24 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Box, Button, Drawer, IconButton } from "@mui/material";
 import PageContainer from "./page-container";
-import { isNavigationActive, navigationItems, mobileNavigationItems } from "./navigation";
+import {
+  isNavigationActive,
+  navigationItems,
+  mobileNavigationItems,
+  workspaceItems,
+} from "./navigation";
 
 /** 桌面保留 V2.2 導覽，手機以右側 Drawer 呈現相同路由入口。 */
 export default function Navbar() {
   const pathname = usePathname();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const drawerItems = [
+    ...mobileNavigationItems,
+    ...workspaceItems.filter(
+      ({ href }) =>
+        href !== "/orders/create" && !mobileNavigationItems.some((item) => item.href === href),
+    ),
+  ];
 
   return (
     <Box component="header" sx={{ bgcolor: "background.default" }}>
@@ -125,7 +137,7 @@ export default function Navbar() {
             >
               <CloseRounded />
             </IconButton>
-            {mobileNavigationItems.map(({ href, label }) => (
+            {drawerItems.map(({ href, label }) => (
               <Button
                 key={href}
                 component={Link}

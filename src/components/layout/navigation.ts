@@ -32,3 +32,13 @@ export function isNavigationActive(pathname: string, href: string): boolean {
 
   return pathname === href;
 }
+
+/** 工作台既有入口，桌面側欄與手機 Drawer 共用。 */
+export const workspaceItems = [
+  { href: "/orders", label: "總覽" },
+  { href: "/orders/create", label: "建立訂單" },
+  { href: "/history", label: "歷史紀錄" },
+  { href: "/orders/manage", label: "訂單管理" },
+  { href: "/groups/calculator", label: "優惠試算" },
+  { href: "/groups/split", label: "組合拆分" },
+];

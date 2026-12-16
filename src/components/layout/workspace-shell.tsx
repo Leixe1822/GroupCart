@@ -10,14 +10,7 @@ import { usePathname } from "next/navigation";
 import { Box, ButtonBase } from "@mui/material";
 import { orderingColors } from "@/theme/orderingTokens";
 
-const workspaceItems = [
-  { href: "/orders", label: "總覽" },
-  { href: "/orders/create", label: "建立訂單" },
-  { href: "/history", label: "歷史紀錄" },
-  { href: "/orders/manage", label: "訂單管理" },
-  { href: "/groups/calculator", label: "優惠試算" },
-  { href: "/groups/split", label: "組合拆分" },
-];
+import { workspaceItems } from "./navigation";
 
 /** 單筆訂單的管理頁也歸屬「訂單管理」。 */
 function isWorkspaceItemActive(pathname: string, href: string): boolean {
@@ -32,7 +25,7 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
       sx={{
         maxWidth: 1100,
         mx: "auto",
-        mt: "26px",
+        mt: { xs: pathname === "/orders" ? 0 : "26px", md: "26px" },
         display: "grid",
         gap: "22px",
         gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "188px minmax(0, 1fr)" },
@@ -48,7 +41,7 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
           borderRadius: "14px",
           height: "max-content",
           minWidth: 0,
-          display: { xs: "flex", md: "block" },
+          display: { xs: pathname === "/orders" ? "none" : "flex", md: "block" },
           gap: "4px",
           overflowX: "auto",
           p: { xs: "6px", md: "16px" },

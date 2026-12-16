@@ -134,3 +134,18 @@
 截圖：[手機首頁](../design-reference/mobile-ux/home-390.png)、[手機導覽](../design-reference/mobile-ux/drawer-390.png)、[手機管理頁](../design-reference/mobile-ux/manage-390.png)、[更多操作](../design-reference/mobile-ux/more-menu-390.png)、[手機建立流程](../design-reference/mobile-ux/create-390.png)、[桌面首頁](../design-reference/mobile-ux/home-1440.png)、[桌面管理頁](../design-reference/mobile-ux/manage-1440.png)、[桌面建立流程](../design-reference/mobile-ux/create-1440.png)。
 
 Lint、Typecheck、14 個測試檔案共 222 項測試及 Build 通過。
+
+## 手機我的訂單與首頁精簡配置（2026-12-16）
+
+僅在 800px 以下套用以下規則，桌面配置維持不變。
+
+- `/orders` 隱藏工作台橫向導覽並移除其上方 26px 留白。工作台入口與 Drawer 共用資料；總覽、建立與歷史沿用 Drawer 既有入口，補入訂單管理、優惠試算及組合拆分，不重複連結。其他工作台頁面維持原配置。
+- 我的訂單標題靠左，建立按鈕靠右，隱藏「今天想一起訂什麼？」輔助文字。統計固定三欄等寬等高，間距 8px、內距 10px、數值 20px；長金額允許換行，保留完整數值。
+- 統計後保留日常訂購／團購拼單 Tabs，再依序放置搜尋與篩選同一列、既有訂單列表。角色與狀態放進 MUI Popover，搜尋、篩選及切換 Tabs 共用原本狀態與判斷；歷史頁篩選配置不變。
+- 首頁整個功能介紹 section（標題、分享連結、自動彙整、收款管理卡片與間距）使用 `display: none`。進行中的訂單之後直接接續最近訂購紀錄，Hero、分類與其他操作保持原樣。
+
+以獨立示範資料驗證 390px、1440px：搜尋、角色與狀態篩選、Popover 關閉、Tabs 切換後保留條件、Drawer 原工作台入口皆通過。以 NT$989,999,999.01 驗證長金額，三卡維持同排等高且無水平溢出。1440px 首頁與我的訂單修改前後截圖像素差異均為 0。
+
+截圖：[手機我的訂單](../design-reference/orders-mobile/orders-390.png)、[篩選](../design-reference/orders-mobile/filters-390.png)、[長金額](../design-reference/orders-mobile/long-amount-390.png)、[手機首頁](../design-reference/orders-mobile/home-390.png)、[桌面我的訂單](../design-reference/orders-mobile/orders-1440.png)、[桌面首頁](../design-reference/orders-mobile/home-1440.png)。
+
+Format、Lint、Typecheck、222 項測試及 Build 通過。

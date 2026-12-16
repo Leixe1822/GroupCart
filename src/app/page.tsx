@@ -39,7 +39,11 @@ export default function HomePage() {
         </Box>
       </Box>
       <HomeOrders />
-      <Box component="section" aria-labelledby="features-title" sx={sectionStyle}>
+      <Box
+        component="section"
+        aria-labelledby="features-title"
+        sx={{ ...sectionStyle, display: { xs: "none", md: "block" } }}
+      >
         <SectionHeading id="features-title" title="讓集體訂購變得更簡單" />
         <Box
           sx={{

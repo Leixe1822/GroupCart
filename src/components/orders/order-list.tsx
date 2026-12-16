@@ -1,3 +1,4 @@
+/** 我的訂單與歷史清單，保留共用篩選及手機總覽配置。 */
 "use client";
 
 import { useEffect, useState } from "react";
@@ -77,12 +78,17 @@ export default function OrderList({ isHistory = false }: { isHistory?: boolean }
             }}
           >
             <Box>
-              <Typography variant="h1" sx={{ mb: "8px" }}>
+              <Typography
+                variant="h1"
+                sx={{ mb: { xs: 0, md: "8px" }, fontSize: { xs: 26, md: 29 } }}
+              >
                 我的訂單
               </Typography>
-              <Typography color="textSecondary">今天想一起訂什麼？</Typography>
+              <Typography color="textSecondary" sx={{ display: { xs: "none", md: "block" } }}>
+                今天想一起訂什麼？
+              </Typography>
             </Box>
-            <RouteButton href="/orders/create" variant="contained">
+            <RouteButton href="/orders/create" variant="contained" sx={{ flexShrink: 0 }}>
               ＋ 建立訂單
             </RouteButton>
           </Box>
@@ -91,11 +97,13 @@ export default function OrderList({ isHistory = false }: { isHistory?: boolean }
             aria-label="訂單統計"
             sx={{
               display: "grid",
-              gap: "14px",
-              gridTemplateColumns: {
-                xs: "minmax(0, 1fr)",
-                sm: "repeat(2, minmax(0, 1fr))",
-                md: "repeat(3, minmax(0, 1fr))",
+              gap: { xs: "8px", md: "14px" },
+              gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
+              "& > div": { p: { xs: "10px", md: "16px" } },
+              "& > div > div:last-child": {
+                fontSize: { xs: 20, md: 27 },
+                overflowWrap: { xs: "anywhere", md: "normal" },
+                lineHeight: { xs: 1.3, md: "inherit" },
               },
             }}
           >
@@ -124,7 +132,7 @@ export default function OrderList({ isHistory = false }: { isHistory?: boolean }
         />
       </Tabs>
       <Box role="tabpanel" id="mode-panel" aria-labelledby={`mode-tab-${mode}`}>
-        <OrderToolbar filters={filters} onChange={setFilters} />
+        <OrderToolbar filters={filters} onChange={setFilters} compactMobile={!isHistory} />
         {mode === "group-buy" ? (
           <MyGroups filters={filters} isHistory={isHistory} />
         ) : (
