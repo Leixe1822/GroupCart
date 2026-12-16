@@ -1,9 +1,11 @@
+/** 首頁入口、伺服器插畫延後載入與原始圖層的回歸檢查。 */
 import { renderToStaticMarkup } from "react-dom/server";
 import { ThemeProvider } from "@mui/material/styles";
 import { expect, test, vi } from "vitest";
 import theme from "@/theme/theme";
 import HomePage from "@/app/page";
 import DailyHeroIllustration from "@/components/home/daily-hero-illustration";
+import HeroIllustration from "@/components/home/hero-illustration";
 import GroupsPage from "@/app/groups/page";
 import { isNavigationActive, navigationItems } from "@/components/layout/navigation";
 
@@ -12,14 +14,14 @@ vi.mock("next/navigation", () => ({
   usePathname: () => "/",
 }));
 
-test("日常首頁使用新素材與有效入口，不顯示虛構私人訂單", () => {
+test("日常首頁保留有效入口，伺服器不提前載入裝飾圖片", () => {
   const html = renderToStaticMarkup(
     <ThemeProvider theme={theme}>
       <HomePage />
     </ThemeProvider>,
   );
   expect(html).toContain("少一點混亂，多一點效率");
-  expect(html).toContain('src="/images/daily-hero/hero-right-clipped.png"');
+  expect(html).not.toContain('src="/images/daily-hero/hero-right-clipped.png"');
   expect(html).not.toContain('src="/images/hero/group-card.png"');
   expect(html).toContain('href="/orders/create"');
   expect(html).toContain('href="/orders#join-order"');
@@ -34,6 +36,7 @@ test("日常插畫的動態圖層只包含星星與裝飾線，不拆動互相�
       <DailyHeroIllustration />
     </ThemeProvider>,
   );
+  expect(html).toContain('src="/images/daily-hero/hero-right-clipped.png"');
   const layers = [...html.matchAll(/src="\/images\/daily-hero\/assets\/([^"]+)\.png"/g)]
     .map((match) => match[1])
     .sort();
@@ -47,15 +50,14 @@ test("日常插畫的動態圖層只包含星星與裝飾線，不拆動互相�
   ]);
   expect(html).toContain('aria-hidden="true"');
 });
-test("探索團購保留原十層插畫、原文案與建立團購入口", () => {
+test("探索團購保留原文案與入口，伺服器不提前載入 Hero", () => {
   const html = renderToStaticMarkup(
     <ThemeProvider theme={theme}>
       <GroupsPage />
     </ThemeProvider>,
   );
   expect(html).toContain("少一點囤貨，多一點分享");
-  expect(html).toContain('src="/images/hero/group-card.png"');
-  expect(html).toContain('src="/images/hero/shopping-bag.png"');
+  expect(html).not.toContain('src="/images/hero/group-card.png"');
   expect(html).toContain('href="/groups/create"');
   expect(html).not.toContain("daily-hero/");
   expect(html).toContain("商品分類");
@@ -77,4 +79,11 @@ test("全站主要入口為建立日常訂單", () => {
     "/orders",
     "/orders/create",
   ]);
+});
+
+test("團購插畫保留原十個素材圖層", () => {
+  const html = renderToStaticMarkup(<HeroIllustration />);
+  expect((html.match(/<img\b/g) ?? []).length).toBe(10);
+  expect(html).toContain('src="/images/hero/group-card.png"');
+  expect(html).toContain('src="/images/hero/shopping-bag.png"');
 });

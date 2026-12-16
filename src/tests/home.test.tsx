@@ -1,3 +1,4 @@
+/** 團購展示、導覽與 Hero 可存取入口的回歸檢查。 */
 import { renderToStaticMarkup } from "react-dom/server";
 import { ThemeProvider } from "@mui/material/styles";
 import { describe, expect, test, vi } from "vitest";
@@ -110,7 +111,7 @@ describe("首頁與全站導覽", () => {
     expect(html).not.toContain('href="/design-system"');
   });
 
-  test("團購 Hero 說明目前功能狀態，插畫與 CTA 可存取", () => {
+  test("團購 Hero 保留 CTA 與功能說明，插畫延後至確認桌面寬度再載入", () => {
     const html = renderToStaticMarkup(
       <ThemeProvider theme={theme}>
         <HeroSection />
@@ -119,7 +120,7 @@ describe("首頁與全站導覽", () => {
     );
     expect(html).toContain('href="/groups#featured-title"');
     expect(html).toContain('href="/groups/create"');
-    expect(html).toContain('src="/images/hero/group-card.png"');
+    expect(html).not.toContain('src="/images/hero/group-card.png"');
     expect(html).toContain("模擬資料展示，非正式多人服務");
     expect(html).not.toContain('href="#"');
   });

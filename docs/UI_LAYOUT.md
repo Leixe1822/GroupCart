@@ -41,9 +41,9 @@
 | 內文 | 15px、行高 1.55；小字 12.5px |
 | 標題 | h1 29px、h2 22px、h3 16px |
 | 共用 Hero | 桌面最小高度 540px、上下 padding 28px、左右欄 45%／55% |
-| 共用插畫容器 | 桌面最大 580px、比例 5：4；800px 以下最大 480px |
-| Hero 主標題 | 桌面 56px、平板 43px、手機 38px；行高 1.13 |
-| Hero 說明／輔助文字 | 17px／12.5px；說明最大寬度 480px，依斷點共同保留兩至三行 |
+| 共用插畫容器 | 桌面最大 580px、比例 5：4；800px 以下隱藏且不掛載插畫 |
+| Hero 主標題 | 桌面 56px、441–800px 為 32px、440px 以下 28px；行高 1.13 |
+| Hero 說明／輔助文字 | 17px／12.5px；說明最大寬度 480px；桌面保留兩至三行，手機自然高度 |
 | Hero CTA | 高度 44px、間距 12px、最小寬度 106px |
 | 面板 | 圓角 14px、padding 20px（440px 以下 14px）、1px 細框、無陰影 |
 | 分類卡 | 高 84px；桌面四欄、800px 以下兩欄 |
@@ -81,13 +81,13 @@
 ## 兩頁 Hero 一致性規範（2026-12-16）
 
 - `HeroLayout` 是唯一外層配置來源，不接受 `illustrationMaxWidth`、`desktopTopSpacing` 等情境尺寸覆寫。
-- 斷點沿用 orderingTheme：441px、801px、1200px。桌面使用 540px 最小高度；800px 以下自然堆疊，文案與插畫間距 24px，不沿用桌面最小高度。
-- 說明文字行高 1.55，441–800px 與 1200px 以上保留兩行；其餘寬度保留三行，避免較長文案推動 CTA。輔助文字至少保留 23.25px 行高。
+- 斷點沿用 orderingTheme：441px、801px、1200px。桌面使用 540px 最小高度；800px 以下只呈現文案，不設定 Hero 最小高度，上下 padding 16px。插畫外框隱藏，透過共用主題的 `md` media query 決定是否掛載圖片；伺服器預設不輸出圖片，桌面 hydration 後載入，外框預留尺寸避免跳動。
+- 說明文字行高 1.55，1200px 以上保留兩行，801–1199px 保留三行；800px 以下自然高度。手機主標題上下距 12px、CTA 上距 16px／下距 8px、按鈕間距 8px；桌面維持 20px、25px／12px、12px。輔助文字至少保留 23.25px 行高。
 - 插畫外框等尺寸、等比例置中；兩組 stage 寬度為外框的 96%，保留動畫空間。團購原始構圖較高，另將整個 stage 等比例縮至 96%，不改十個圖層的相對座標、堆疊或動畫。
 - 日常素材仍維持 1167：820，團購 stage 維持 101：81；外層 5：4 不會拉伸圖像。團購不再使用 `overflow: clip` 裁掉邊緣動畫。
 - 下方區塊沿用原本 30px 間距；本次未修改分類、篩選、導覽、其他頁面或主題。
 
-### 實際瀏覽器量測
+### 前次完整插畫版量測（手機規格已由下節取代）
 
 以獨立 headless Chromium、deviceScaleFactor 1、100% 縮放比對。靜態截圖啟用減少動態效果，另以正常動畫及實際導覽點擊檢查動態。
 
@@ -106,3 +106,16 @@
 截圖與量測：[1440px](../design-reference/hero-consistency/comparison-1440.png)、[1280px](../design-reference/hero-consistency/comparison-1280.png)、[1024px](../design-reference/hero-consistency/comparison-1024.png)、[768px](../design-reference/hero-consistency/comparison-768.png)、[390px](../design-reference/hero-consistency/comparison-390.png)、[量測資料](../design-reference/hero-consistency/measurements.json)。
 
 正常動畫與導覽切換驗收：五種寬度各實際切換至團購及返回首頁，每頁連續取樣 16 次（每次間隔 500ms），共 160 次。Hero 高度與下方起點保持穩定，所有圖片邊界均在插畫外框內，無水平溢出；首頁 7 組、團購 9 組動畫正常運作。詳見[動態量測](../design-reference/hero-consistency/motion-navigation.json)。
+
+### 手機精簡版驗收（2026-12-16）
+
+兩頁共用相同 RWD 規則，未修改分類、搜尋、訂單列表或商業邏輯。
+
+| viewport | 兩頁 Hero 高度 | 下方區塊起點 Y | Hero 圖片 | 水平溢出 |
+| --- | --- | --- | --- | --- |
+| 390×844 | 286.44px（原 695.61px） | 448.42px（原 857.59px） | 不掛載 | 0px |
+| 1440×900 | 540px（不變） | 642px（不變） | 首頁 7 張／團購 10 張 | 0px |
+
+已實際檢視兩種尺寸的並排畫面，兩頁對應文字與按鈕位置一致。手機沒有 Hero 圖片或動畫；網路紀錄中團購仍載入列表卡片共用的購物袋圖片，並非隱藏 Hero 發出的下載。桌面正常模式維持首頁 7 組、團購 9 組動畫，減少動態效果模式停止動畫。分類、搜尋及列表提早約 409px 呈現。
+
+截圖：[390px](../design-reference/hero-mobile/comparison-390.png)、[1440px](../design-reference/hero-mobile/comparison-1440.png)；[位置與圖片請求紀錄](../design-reference/hero-mobile/measurements.json)。

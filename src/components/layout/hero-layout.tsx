@@ -1,9 +1,11 @@
 /**
- * 主視覺共用版面：左邊文案與按鈕、右邊插畫，手機版改成上下排列。
+ * 主視覺共用版面：左邊文案與按鈕、右邊插畫，手機版僅呈現精簡文案，不掛載插畫。
  */
 
+"use client";
+
 import type { ReactNode } from "react";
-import { Box, Typography } from "@mui/material";
+import { Box, Typography, useMediaQuery, useTheme } from "@mui/material";
 
 interface HeroLayoutProps {
   eyebrow: string;
@@ -23,6 +25,10 @@ export default function HeroLayout({
   actions,
   illustration,
 }: HeroLayoutProps) {
+  const theme = useTheme();
+  // 伺服器預設不掛載圖片，待瀏覽器確認桌面斷點後才載入，避免手機下載隱藏素材。
+  const isDesktop = useMediaQuery(theme.breakpoints.up("md"));
+
   return (
     <Box
       component="section"
@@ -33,8 +39,7 @@ export default function HeroLayout({
         minWidth: 0,
         gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "45% 55%" },
         minHeight: { md: 540 },
-        py: "28px",
-        rowGap: { xs: "24px", md: 0 },
+        py: { xs: "16px", md: "28px" },
       }}
     >
       <Box sx={{ minWidth: 0 }}>
@@ -45,10 +50,10 @@ export default function HeroLayout({
           id="hero-title"
           variant="h1"
           sx={{
-            fontSize: { xs: 38, sm: 43, md: 56 },
+            fontSize: { xs: 28, sm: 32, md: 56 },
             lineHeight: 1.13,
             letterSpacing: "-2px",
-            my: "20px",
+            my: { xs: "12px", md: "20px" },
           }}
         >
           {headline}
@@ -59,7 +64,7 @@ export default function HeroLayout({
             fontSize: 17,
             lineHeight: 1.55,
             maxWidth: 480,
-            minHeight: { xs: "4.65em", sm: "3.1em", md: "4.65em", lg: "3.1em" },
+            minHeight: { xs: 0, md: "4.65em", lg: "3.1em" },
           }}
         >
           {description}
@@ -69,9 +74,9 @@ export default function HeroLayout({
           sx={{
             display: "flex",
             flexWrap: "wrap",
-            gap: "12px",
-            mt: "25px",
-            mb: "12px",
+            gap: { xs: "8px", md: "12px" },
+            mt: { xs: "16px", md: "25px" },
+            mb: { xs: "8px", md: "12px" },
             "& .MuiButton-root": {
               borderRadius: "30px",
               height: 44,
@@ -99,7 +104,7 @@ export default function HeroLayout({
           width: "100%",
           maxWidth: { xs: 480, md: 580 },
           aspectRatio: "5 / 4",
-          display: "grid",
+          display: { xs: "none", md: "grid" },
           alignItems: "center",
           justifyItems: "center",
           "& > *": { width: "96%" },
@@ -107,7 +112,7 @@ export default function HeroLayout({
           minWidth: 0,
         }}
       >
-        {illustration}
+        {isDesktop ? illustration : null}
       </Box>
     </Box>
   );

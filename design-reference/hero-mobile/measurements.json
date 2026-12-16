@@ -1,0 +1,503 @@
+{
+  "results": [
+    {
+      "width": 1440,
+      "height": 900,
+      "pages": [
+        {
+          "name": "home",
+          "hero": {
+            "x": 144,
+            "y": 72,
+            "width": 1152,
+            "height": 540
+          },
+          "eyebrow": {
+            "x": 144,
+            "y": 168.640625,
+            "width": 518.390625,
+            "height": 23.25
+          },
+          "title": {
+            "x": 144,
+            "y": 211.890625,
+            "width": 518.390625,
+            "height": 126.53125
+          },
+          "description": {
+            "x": 144,
+            "y": 358.421875,
+            "width": 480,
+            "height": 52.6875
+          },
+          "actions": {
+            "x": 144,
+            "y": 436.109375,
+            "width": 518.390625,
+            "height": 44
+          },
+          "buttons": [
+            {
+              "x": 144,
+              "y": 436.109375,
+              "width": 113,
+              "height": 44
+            },
+            {
+              "x": 269,
+              "y": 436.109375,
+              "width": 106,
+              "height": 44
+            }
+          ],
+          "caption": {
+            "x": 144,
+            "y": 492.109375,
+            "width": 518.390625,
+            "height": 23.25
+          },
+          "illustration": {
+            "x": 689.1875,
+            "y": 110,
+            "width": 580,
+            "height": 464
+          },
+          "next": {
+            "x": 144,
+            "y": 642,
+            "width": 1152,
+            "height": 132.09375
+          },
+          "overflow": 0,
+          "reducedAnimations": 0,
+          "images": [
+            {
+              "loaded": true,
+              "src": "/images/daily-hero/hero-right-clipped.png"
+            },
+            {
+              "loaded": true,
+              "src": "/images/daily-hero/assets/star-top.png"
+            },
+            {
+              "loaded": true,
+              "src": "/images/daily-hero/assets/star-right.png"
+            },
+            {
+              "loaded": true,
+              "src": "/images/daily-hero/assets/accent-yellow.png"
+            },
+            {
+              "loaded": true,
+              "src": "/images/daily-hero/assets/accent-mascot.png"
+            },
+            {
+              "loaded": true,
+              "src": "/images/daily-hero/assets/accent-badge.png"
+            },
+            {
+              "loaded": true,
+              "src": "/images/daily-hero/assets/accent-receipt.png"
+            }
+          ],
+          "requests": [
+            "http://localhost:3000/images/daily-hero/hero-right-clipped.png",
+            "http://localhost:3000/images/daily-hero/assets/star-top.png",
+            "http://localhost:3000/images/daily-hero/assets/star-right.png",
+            "http://localhost:3000/images/daily-hero/assets/accent-yellow.png",
+            "http://localhost:3000/images/daily-hero/assets/accent-mascot.png",
+            "http://localhost:3000/images/daily-hero/assets/accent-badge.png",
+            "http://localhost:3000/images/daily-hero/assets/accent-receipt.png"
+          ]
+        },
+        {
+          "name": "groups",
+          "hero": {
+            "x": 144,
+            "y": 72,
+            "width": 1152,
+            "height": 540
+          },
+          "eyebrow": {
+            "x": 144,
+            "y": 168.640625,
+            "width": 518.390625,
+            "height": 23.25
+          },
+          "title": {
+            "x": 144,
+            "y": 211.890625,
+            "width": 518.390625,
+            "height": 126.53125
+          },
+          "description": {
+            "x": 144,
+            "y": 358.421875,
+            "width": 480,
+            "height": 52.6875
+          },
+          "actions": {
+            "x": 144,
+            "y": 436.109375,
+            "width": 518.390625,
+            "height": 44
+          },
+          "buttons": [
+            {
+              "x": 144,
+              "y": 436.109375,
+              "width": 113,
+              "height": 44
+            },
+            {
+              "x": 269,
+              "y": 436.109375,
+              "width": 106,
+              "height": 44
+            }
+          ],
+          "caption": {
+            "x": 144,
+            "y": 492.109375,
+            "width": 518.390625,
+            "height": 23.25
+          },
+          "illustration": {
+            "x": 689.1875,
+            "y": 110,
+            "width": 580,
+            "height": 464
+          },
+          "next": {
+            "x": 144,
+            "y": 642,
+            "width": 1152,
+            "height": 609.734375
+          },
+          "overflow": 0,
+          "reducedAnimations": 0,
+          "images": [
+            {
+              "loaded": true,
+              "src": "/images/hero/background.png"
+            },
+            {
+              "loaded": true,
+              "src": "/images/hero/shadow.png"
+            },
+            {
+              "loaded": true,
+              "src": "/images/hero/milk.png"
+            },
+            {
+              "loaded": true,
+              "src": "/images/hero/snack.png"
+            },
+            {
+              "loaded": true,
+              "src": "/images/hero/shopping-bag.png"
+            },
+            {
+              "loaded": true,
+              "src": "/images/hero/group-card.png"
+            },
+            {
+              "loaded": true,
+              "src": "/images/hero/tomato.png"
+            },
+            {
+              "loaded": true,
+              "src": "/images/hero/saving-badge.png"
+            },
+            {
+              "loaded": true,
+              "src": "/images/hero/members.png"
+            },
+            {
+              "loaded": true,
+              "src": "/images/hero/sparkles.png"
+            }
+          ],
+          "requests": [
+            "http://localhost:3000/images/hero/background.png",
+            "http://localhost:3000/images/hero/shadow.png",
+            "http://localhost:3000/images/hero/milk.png",
+            "http://localhost:3000/images/hero/snack.png",
+            "http://localhost:3000/images/hero/shopping-bag.png",
+            "http://localhost:3000/images/hero/group-card.png",
+            "http://localhost:3000/images/hero/tomato.png",
+            "http://localhost:3000/images/hero/saving-badge.png",
+            "http://localhost:3000/images/hero/members.png",
+            "http://localhost:3000/images/hero/sparkles.png"
+          ]
+        }
+      ],
+      "differences": {
+        "hero": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "eyebrow": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "title": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "description": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "actions": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "caption": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "illustration": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        }
+      },
+      "nextDelta": 0
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "pages": [
+        {
+          "name": "home",
+          "hero": {
+            "x": 18,
+            "y": 131.984375,
+            "width": 354,
+            "height": 286.4375
+          },
+          "eyebrow": {
+            "x": 18,
+            "y": 147.984375,
+            "width": 354,
+            "height": 23.25
+          },
+          "title": {
+            "x": 18,
+            "y": 183.234375,
+            "width": 354,
+            "height": 63.25
+          },
+          "description": {
+            "x": 18,
+            "y": 258.484375,
+            "width": 354,
+            "height": 52.6875
+          },
+          "actions": {
+            "x": 18,
+            "y": 327.171875,
+            "width": 354,
+            "height": 44
+          },
+          "buttons": [
+            {
+              "x": 18,
+              "y": 327.171875,
+              "width": 113,
+              "height": 44
+            },
+            {
+              "x": 139,
+              "y": 327.171875,
+              "width": 106,
+              "height": 44
+            }
+          ],
+          "caption": {
+            "x": 18,
+            "y": 379.171875,
+            "width": 354,
+            "height": 23.25
+          },
+          "illustration": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "next": {
+            "x": 18,
+            "y": 448.421875,
+            "width": 354,
+            "height": 230.09375
+          },
+          "overflow": 0,
+          "reducedAnimations": 0,
+          "images": [],
+          "requests": []
+        },
+        {
+          "name": "groups",
+          "hero": {
+            "x": 18,
+            "y": 131.984375,
+            "width": 354,
+            "height": 286.4375
+          },
+          "eyebrow": {
+            "x": 18,
+            "y": 147.984375,
+            "width": 354,
+            "height": 23.25
+          },
+          "title": {
+            "x": 18,
+            "y": 183.234375,
+            "width": 354,
+            "height": 63.25
+          },
+          "description": {
+            "x": 18,
+            "y": 258.484375,
+            "width": 354,
+            "height": 52.6875
+          },
+          "actions": {
+            "x": 18,
+            "y": 327.171875,
+            "width": 354,
+            "height": 44
+          },
+          "buttons": [
+            {
+              "x": 18,
+              "y": 327.171875,
+              "width": 113,
+              "height": 44
+            },
+            {
+              "x": 139,
+              "y": 327.171875,
+              "width": 106,
+              "height": 44
+            }
+          ],
+          "caption": {
+            "x": 18,
+            "y": 379.171875,
+            "width": 354,
+            "height": 23.25
+          },
+          "illustration": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "next": {
+            "x": 18,
+            "y": 448.421875,
+            "width": 354,
+            "height": 1420.015625
+          },
+          "overflow": 0,
+          "reducedAnimations": 0,
+          "images": [],
+          "requests": [
+            "http://localhost:3000/images/hero/shopping-bag.png"
+          ]
+        }
+      ],
+      "differences": {
+        "hero": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "eyebrow": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "title": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "description": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "actions": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "caption": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "illustration": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        }
+      },
+      "nextDelta": 0
+    }
+  ],
+  "animation": [
+    {
+      "route": "/",
+      "count": 7,
+      "states": [
+        "running",
+        "running",
+        "running",
+        "running",
+        "running",
+        "running",
+        "running"
+      ]
+    },
+    {
+      "route": "/groups",
+      "count": 9,
+      "states": [
+        "running",
+        "running",
+        "running",
+        "running",
+        "running",
+        "running",
+        "running",
+        "running",
+        "running"
+      ]
+    }
+  ]
+}
