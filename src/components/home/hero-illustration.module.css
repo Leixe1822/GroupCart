@@ -1,10 +1,13 @@
+/** 團購插畫的相對座標與原動畫；共用外框保留動態安全邊距。 */
 .illustration {
   position: relative;
   width: 100%;
   min-width: 0;
   aspect-ratio: 101 / 81;
   isolation: isolate;
-  overflow: clip;
+  /* 原團購構圖較高，整組微縮以對齊日常插畫的可見重量，不改各圖層比例。 */
+  scale: 0.96;
+  overflow: visible;
   pointer-events: none;
 }
 

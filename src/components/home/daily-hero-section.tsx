@@ -31,8 +31,6 @@ export default function DailyHeroSection() {
         </>
       }
       illustration={<DailyHeroIllustration />}
-      illustrationMaxWidth={620}
-      desktopTopSpacing={48}
     />
   );
 }

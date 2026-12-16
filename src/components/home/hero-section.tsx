@@ -35,7 +35,6 @@ export default function HeroSection() {
         </>
       }
       illustration={<HeroIllustration />}
-      illustrationMaxWidth={500}
     />
   );
 }

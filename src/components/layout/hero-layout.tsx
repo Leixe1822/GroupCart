@@ -12,12 +12,9 @@ interface HeroLayoutProps {
   caption: string;
   actions: ReactNode;
   illustration: ReactNode;
-  /** 兩套插畫各自保留定稿尺寸。 */
-  illustrationMaxWidth: number;
-  /** 桌面版上方留白（px）；首頁主視覺稍微往下移時使用。 */
-  desktopTopSpacing?: number;
 }
 
+/** 尺寸與文字預留行數共用，切換情境不因素材比例或文案長短改變區塊位置。 */
 export default function HeroLayout({
   eyebrow,
   headline,
@@ -25,8 +22,6 @@ export default function HeroLayout({
   caption,
   actions,
   illustration,
-  illustrationMaxWidth,
-  desktopTopSpacing = 22,
 }: HeroLayoutProps) {
   return (
     <Box
@@ -37,9 +32,9 @@ export default function HeroLayout({
         alignItems: "center",
         minWidth: 0,
         gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "45% 55%" },
-        minHeight: { md: 465 },
-        pt: { xs: "28px", md: `${desktopTopSpacing}px` },
-        pb: "28px",
+        minHeight: { md: 540 },
+        py: "28px",
+        rowGap: { xs: "24px", md: 0 },
       }}
     >
       <Box sx={{ minWidth: 0 }}>
@@ -58,27 +53,56 @@ export default function HeroLayout({
         >
           {headline}
         </Typography>
-        <Typography sx={{ fontSize: 17, maxWidth: 480 }}>{description}</Typography>
+        <Typography
+          data-hero-description
+          sx={{
+            fontSize: 17,
+            lineHeight: 1.55,
+            maxWidth: 480,
+            minHeight: { xs: "4.65em", sm: "3.1em", md: "4.65em", lg: "3.1em" },
+          }}
+        >
+          {description}
+        </Typography>
         <Box
+          data-hero-actions
           sx={{
             display: "flex",
             flexWrap: "wrap",
             gap: "12px",
             mt: "25px",
             mb: "12px",
-            "& .MuiButton-root": { borderRadius: "30px" },
+            "& .MuiButton-root": {
+              borderRadius: "30px",
+              height: 44,
+              minHeight: 44,
+              py: 0,
+              minWidth: 106,
+            },
           }}
         >
           {actions}
         </Box>
-        <Typography variant="caption" color="textSecondary" component="p">
+        <Typography
+          data-hero-caption
+          variant="caption"
+          color="textSecondary"
+          component="p"
+          sx={{ fontSize: 12.5, minHeight: "23.25px" }}
+        >
           {caption}
         </Typography>
       </Box>
       <Box
+        data-hero-illustration
         sx={{
           width: "100%",
-          maxWidth: { xs: 480, md: illustrationMaxWidth },
+          maxWidth: { xs: 480, md: 580 },
+          aspectRatio: "5 / 4",
+          display: "grid",
+          alignItems: "center",
+          justifyItems: "center",
+          "& > *": { width: "96%" },
           justifySelf: "center",
           minWidth: 0,
         }}

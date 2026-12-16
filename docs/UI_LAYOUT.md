@@ -1,6 +1,6 @@
 # UI V2.2 版面規範
 
-唯一版面依據為 `design-reference/GroupCart-UI-Prototype-V2.2.html`。本文件記錄樣板與正式程式的對照、主要尺寸，以及刻意保留的差異。先前 V2 以前的尺寸（500px Hero、硬陰影卡片、漢堡選單等）已不適用。
+版面依據為 `design-reference/GroupCart-UI-Prototype-V2.2.html`；首頁與團購 Hero 依 2026-12-16 使用者最新要求統一尺寸，以下共用 Hero 規格優先於樣板的兩套插畫尺寸。本文件記錄樣板與正式程式的對照、主要尺寸，以及刻意保留的差異。先前 V2 以前的尺寸（500px Hero、硬陰影卡片、漢堡選單等）已不適用。
 
 ## 樣板函式與正式路由對照
 
@@ -40,8 +40,11 @@
 | 頁面寬度 | 工作台 1100px、建立流程 1000px、點餐 900px、確認 760px、模式選擇 640px |
 | 內文 | 15px、行高 1.55；小字 12.5px |
 | 標題 | h1 29px、h2 22px、h3 16px |
-| 日常 Hero 插畫 | 最大 620px |
-| 團購 Hero 插畫 | 最大 500px，十層動畫不變 |
+| 共用 Hero | 桌面最小高度 540px、上下 padding 28px、左右欄 45%／55% |
+| 共用插畫容器 | 桌面最大 580px、比例 5：4；800px 以下最大 480px |
+| Hero 主標題 | 桌面 56px、平板 43px、手機 38px；行高 1.13 |
+| Hero 說明／輔助文字 | 17px／12.5px；說明最大寬度 480px，依斷點共同保留兩至三行 |
+| Hero CTA | 高度 44px、間距 12px、最小寬度 106px |
 | 面板 | 圓角 14px、padding 20px（440px 以下 14px）、1px 細框、無陰影 |
 | 分類卡 | 高 84px；桌面四欄、800px 以下兩欄 |
 | 工作台側欄 | 188px，間距 22px；800px 以下改為可橫向捲動的一列 |
@@ -73,3 +76,33 @@
 ## 驗收方式
 
 以 headless Chrome 將樣板與正式頁面在同一寬度截圖並排比對。寬度與結果見 `DEVELOPMENT_PROGRESS.md`。只有 Build 或單元測試通過時，不得宣稱視覺完成。
+
+
+## 兩頁 Hero 一致性規範（2026-12-16）
+
+- `HeroLayout` 是唯一外層配置來源，不接受 `illustrationMaxWidth`、`desktopTopSpacing` 等情境尺寸覆寫。
+- 斷點沿用 orderingTheme：441px、801px、1200px。桌面使用 540px 最小高度；800px 以下自然堆疊，文案與插畫間距 24px，不沿用桌面最小高度。
+- 說明文字行高 1.55，441–800px 與 1200px 以上保留兩行；其餘寬度保留三行，避免較長文案推動 CTA。輔助文字至少保留 23.25px 行高。
+- 插畫外框等尺寸、等比例置中；兩組 stage 寬度為外框的 96%，保留動畫空間。團購原始構圖較高，另將整個 stage 等比例縮至 96%，不改十個圖層的相對座標、堆疊或動畫。
+- 日常素材仍維持 1167：820，團購 stage 維持 101：81；外層 5：4 不會拉伸圖像。團購不再使用 `overflow: clip` 裁掉邊緣動畫。
+- 下方區塊沿用原本 30px 間距；本次未修改分類、篩選、導覽、其他頁面或主題。
+
+### 實際瀏覽器量測
+
+以獨立 headless Chromium、deviceScaleFactor 1、100% 縮放比對。靜態截圖啟用減少動態效果，另以正常動畫及實際導覽點擊檢查動態。
+
+| viewport | 兩頁 Hero 高度 | 插畫外框 | 下方區塊起點 Y | 兩頁文字／CTA／外框差異 | 水平溢出 |
+| --- | --- | --- | --- | --- | --- |
+| 1440×900 | 540px | 580×464px | 642px | 0px | 0px |
+| 1280×900 | 540px | 580×464px | 642px | 0px | 0px |
+| 1024×900 | 540px | 536.80×429.44px | 642px | 0px | 0px |
+| 768×1024 | 781.34px | 480×384px | 881.48px | 0px | 0px |
+| 390×844 | 695.61px | 354×283.19px | 857.59px | 0px | 0px |
+
+起點是各自下一個 section 的頂端，不代表首頁標題與團購搜尋欄內部文字基線必須相同。兩頁內容用途不同，不改其內部 UI。
+
+已逐張檢視五張並排截圖，左為首頁、右為團購。原始構圖比例不同，因此只要求可見大小與重量接近，不假稱兩張插畫的像素輪廓完全一致。首頁原 PNG 的米黃色殘邊仍保留，沒有重繪或改色。
+
+截圖與量測：[1440px](../design-reference/hero-consistency/comparison-1440.png)、[1280px](../design-reference/hero-consistency/comparison-1280.png)、[1024px](../design-reference/hero-consistency/comparison-1024.png)、[768px](../design-reference/hero-consistency/comparison-768.png)、[390px](../design-reference/hero-consistency/comparison-390.png)、[量測資料](../design-reference/hero-consistency/measurements.json)。
+
+正常動畫與導覽切換驗收：五種寬度各實際切換至團購及返回首頁，每頁連續取樣 16 次（每次間隔 500ms），共 160 次。Hero 高度與下方起點保持穩定，所有圖片邊界均在插畫外框內，無水平溢出；首頁 7 組、團購 9 組動畫正常運作。詳見[動態量測](../design-reference/hero-consistency/motion-navigation.json)。

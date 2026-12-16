@@ -12,7 +12,7 @@
 | 團購拼單 | 團購列表、建立、加入與修改認購、結算試算、優惠試算、組合拆分 |
 | 建立團購 | 商品照片（最多 5 張，JPG／PNG／WebP，每張 2 MB 內）；商品預設為一般商品（名稱＋單價），需要時才開啟「組合優惠」；優惠規則預設關閉 |
 | 資料可靠性 | 每次操作前重新讀取瀏覽器儲存的最新資料，同一瀏覽器開兩個分頁建立訂單不會互相覆蓋 |
-| 介面 | UI V2.2 定稿移植、兩套 Hero 動畫、RWD（1440／1280／768／390px 已用瀏覽器驗證） |
+| 介面 | UI V2.2 定稿移植、兩套 Hero 動畫、RWD；首頁與探索團購 Hero 已統一，1440／1280／1024／768／390px 已用瀏覽器驗證 |
 | 程式碼整理 | Prettier 統一排版；每個檔案有用途說明，重要邏輯有中文註解 |
 
 ## 驗證結果
@@ -33,6 +33,22 @@
 | 訂單完成後無法補登付款 | 完成與收款綁在一起 | 完成後仍可標記付款；新增測試 |
 | 首頁 6 張動畫圖片載入失敗 | 整理專案時誤移到 `design-reference/` | 搬回 `public/images/daily-hero/assets/` |
 | 建立團購時「移除」商品無效 | 同一次點擊呼叫兩次 setState，第二次用舊清單把商品寫回 | 獨立成 `removeProduct`，只更新一次 |
+
+## 首頁與探索團購 Hero 一致性（2026-12-16）
+
+本次只調整兩頁 Hero，保留文案、素材、分層動畫、主題、導覽與商業邏輯。
+
+- 原因：兩頁各自指定插畫最大寬度 620／500px、桌面上距 48／22px，素材比例不同，說明文字也沒有保留共同高度。
+- 共用配置：`HeroLayout` 移除個別尺寸參數，桌面最小高度 465 → 540px，上下 padding 統一 28px，45%／55% 欄位、580px 最大插畫外框與 5：4 比例；手機使用自然高度與 480px 最大外框。
+- 文字與 CTA：沿用 56px 桌面主標題及原響應式字級；17px 說明按共同斷點保留兩至三行，按鈕高度 44px、間距 12px，輔助文字保留一行高度。
+- 素材：兩組內部舞台寬度為外框 96%；團購整組再等比例微縮至 96%，對齊可見重量並保留動畫空間。不重繪、不拉伸、不改圖層座標及 keyframes。
+- 修改元件：`hero-layout.tsx`、`daily-hero-section.tsx`、`hero-section.tsx`、`hero-illustration.module.css`；規格同步至 [UI_LAYOUT.md](docs/UI_LAYOUT.md)。
+- 五種寬度的兩頁標語、標題、說明、CTA、輔助文字、插畫外框及下一區塊起點量測差異均為 0px，水平溢出為 0px。桌面 Hero 高度皆為 540px；768px 為 781.34px，390px 為 695.61px。
+- 已逐張檢視並排截圖（左首頁、右團購）：[1440px](design-reference/hero-consistency/comparison-1440.png)、[1280px](design-reference/hero-consistency/comparison-1280.png)、[1024px](design-reference/hero-consistency/comparison-1024.png)、[768px](design-reference/hero-consistency/comparison-768.png)、[390px](design-reference/hero-consistency/comparison-390.png)。[原始量測](design-reference/hero-consistency/measurements.json)一併保留。
+- 減少動態效果模式下動畫數為 0，正常模式首頁 7 組、團購 9 組動畫運作。素材全部載入。
+- 原始插畫輪廓與比例不同，可見大小接近但不是像素輪廓完全相同；首頁素材原有米黃色殘邊依要求保留。
+
+正常動畫與導覽切換驗收：五種寬度各實際切換至團購及返回首頁，每頁連續取樣 16 次（每次間隔 500ms），共 160 次。Hero 高度與下方起點保持穩定，所有圖片邊界均在插畫外框內，無水平溢出；首頁 7 組、團購 9 組動畫正常運作。詳見[動態量測](design-reference/hero-consistency/motion-navigation.json)。
 
 ## 未完成與已知限制
 
