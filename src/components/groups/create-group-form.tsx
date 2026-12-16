@@ -7,6 +7,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Alert, Box, Button, FormControlLabel, Switch, TextField, Typography } from "@mui/material";
+import DeadlineInput from "@/components/shared/deadline-input";
 import Field from "@/components/shared/field";
 import MoneyInput from "@/components/shared/money-input";
 import NativeSelect from "@/components/shared/native-select";
@@ -284,14 +285,7 @@ export function CreateGroupWizard({ initialStep = 0 }: { initialStep?: number })
                 onChange={(event) => setName(event.target.value)}
               />
             </Field>
-            <Field label="截止時間 *">
-              <TextField
-                required
-                type="datetime-local"
-                value={deadline}
-                onChange={(event) => setDeadline(event.target.value)}
-              />
-            </Field>
+            <DeadlineInput value={deadline} onChange={setDeadline} />
           </Box>
           <Field label="團購說明">
             <TextField

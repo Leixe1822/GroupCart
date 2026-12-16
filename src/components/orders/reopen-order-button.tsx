@@ -14,9 +14,8 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
-  TextField,
 } from "@mui/material";
-import Field from "@/components/shared/field";
+import DeadlineInput from "@/components/shared/deadline-input";
 import { getDeadlineError, getDefaultDeadline } from "@/lib/deadline";
 import { useDailyOrderStore } from "@/store/dailyOrderStore";
 
@@ -65,13 +64,11 @@ export default function ReopenOrderButton({
           <Alert severity="info" sx={{ mb: 3 }}>
             新訂單不會複製原本的參與者、付款狀態及訂購明細。
           </Alert>
-          <Field label="新截止時間（裝置當地時間）">
-            <TextField
-              type="datetime-local"
-              value={deadline}
-              onChange={(event) => setDeadline(event.target.value)}
-            />
-          </Field>
+          <DeadlineInput
+            label="新截止時間（裝置當地時間）"
+            value={deadline}
+            onChange={setDeadline}
+          />
           {message && (
             <Alert severity="error" sx={{ mt: 2 }}>
               {message}

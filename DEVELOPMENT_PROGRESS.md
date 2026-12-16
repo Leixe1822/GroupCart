@@ -21,7 +21,7 @@
 | --- | --- |
 | `npm run lint` | 通過 |
 | `npm run typecheck` | 通過 |
-| `npm test` | 14 個檔案、244 項通過 |
+| `npm test` | 15 個檔案、248 項通過 |
 | `npm run build` | 通過 |
 | 首頁動畫圖片 | 瀏覽器確認 7 張圖片（母圖＋6 張星星與裝飾）全部載入 |
 

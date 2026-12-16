@@ -7,6 +7,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Alert, Box, TextField, Typography } from "@mui/material";
+import DeadlineInput from "@/components/shared/deadline-input";
 import Field from "@/components/shared/field";
 import NativeSelect from "@/components/shared/native-select";
 import RouteButton from "@/components/route-button";
@@ -223,14 +224,11 @@ export function CreateOrderWizard({
                 onChange={changeCategory}
               />
             </Field>
-            <Field label="截單時間 *">
-              <TextField
-                required
-                type="datetime-local"
-                value={info.deadline}
-                onChange={(event) => setInfo({ ...info, deadline: event.target.value })}
-              />
-            </Field>
+            <DeadlineInput
+              label="截單時間 *"
+              value={info.deadline}
+              onChange={(deadline) => setInfo({ ...info, deadline })}
+            />
           </Box>
           <Field label="訂單備註">
             <TextField

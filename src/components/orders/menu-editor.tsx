@@ -5,6 +5,7 @@
  */
 
 import { useState } from "react";
+import LockOutlined from "@mui/icons-material/LockOutlined";
 import {
   Box,
   Button,
@@ -41,6 +42,7 @@ export default function MenuEditor({
   const [dialog, setDialog] = useState<"template" | "paste" | "scan" | null>(null);
 
   const isLocked = (id: string) => lockedProductIds.includes(id);
+  const hasLockedProducts = draft.products.some((product) => isLocked(product.id));
 
   // 客製化設定只列出可修改的品項；範本、匯入與設定的結果都要保留鎖定品項
   const editableDraft = {
@@ -76,6 +78,11 @@ export default function MenuEditor({
         </Button>
       </Box>
       <Notice>可先匯入菜單，再確認名稱、價格及客製化選項。圖片辨識目前僅為示範流程。</Notice>
+      {hasLockedProducts && (
+        <Typography variant="caption" color="textSecondary" component="p" sx={{ mb: "8px" }}>
+          已有人點的品項無法修改或刪除
+        </Typography>
+      )}
       <TableContainer>
         <Table>
           <TableHead>
@@ -92,7 +99,6 @@ export default function MenuEditor({
                   <TextField
                     value={product.name}
                     disabled={isLocked(product.id)}
-                    helperText={isLocked(product.id) && "已有人點，無法修改"}
                     slotProps={{ htmlInput: { "aria-label": `品項 ${index + 1} 名稱` } }}
                     onChange={(event) => updateProduct(product.id, { name: event.target.value })}
                   />
@@ -106,20 +112,40 @@ export default function MenuEditor({
                   />
                 </TableCell>
                 <TableCell>
-                  <Button
-                    variant="outlined"
-                    size="small"
-                    disabled={isLocked(product.id)}
-                    aria-label={`移除品項 ${product.name || index + 1}`}
-                    onClick={() =>
-                      onChange({
-                        ...draft,
-                        products: draft.products.filter((item) => item.id !== product.id),
-                      })
-                    }
-                  >
-                    移除
-                  </Button>
+                  {isLocked(product.id) ? (
+                    <Box
+                      title="此品項已有人點，無法修改或刪除"
+                      sx={{
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        gap: "4px",
+                        minHeight: 32,
+                        fontSize: 13,
+                        color: "text.secondary",
+                        whiteSpace: "nowrap",
+                      }}
+                    >
+                      <LockOutlined fontSize="small" />
+                      已有人點
+                    </Box>
+                  ) : (
+                    <Button
+                      variant="outlined"
+                      size="small"
+                      // 有鎖定標籤時填滿欄寬，讓按鈕與標籤等寬對齊
+                      fullWidth={hasLockedProducts}
+                      aria-label={`移除品項 ${product.name || index + 1}`}
+                      onClick={() =>
+                        onChange({
+                          ...draft,
+                          products: draft.products.filter((item) => item.id !== product.id),
+                        })
+                      }
+                    >
+                      移除
+                    </Button>
+                  )}
                 </TableCell>
               </TableRow>
             ))}

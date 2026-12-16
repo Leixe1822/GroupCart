@@ -30,3 +30,20 @@ export function getDeadlineError(value: string, now: Date): string | null {
 
   return timestamp <= now.getTime() ? "截止時間必須晚於目前時間" : null;
 }
+
+/** 截止時間的快速選項；今天的固定時段已過就不提供。 */
+export function getQuickDeadlines(now: Date): { label: string; value: string }[] {
+  const minutesLater = (minutes: number) =>
+    new Date(now.getTime() + minutes * MILLISECONDS_PER_MINUTE);
+  const todayAt = (hour: number) =>
+    new Date(now.getFullYear(), now.getMonth(), now.getDate(), hour);
+
+  return [
+    { label: "30 分鐘後", date: minutesLater(30) },
+    { label: "1 小時後", date: minutesLater(60) },
+    { label: "今天 12:00", date: todayAt(12) },
+    { label: "今天 15:00", date: todayAt(15) },
+  ]
+    .filter(({ date }) => date > now)
+    .map(({ label, date }) => ({ label, value: toLocalInputValue(date) }));
+}
