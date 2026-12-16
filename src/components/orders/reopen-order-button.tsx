@@ -9,6 +9,7 @@ import { useRouter } from "next/navigation";
 import {
   Alert,
   Button,
+  MenuItem,
   Dialog,
   DialogActions,
   DialogContent,
@@ -22,8 +23,12 @@ import { useDailyOrderStore } from "@/store/dailyOrderStore";
 export default function ReopenOrderButton({
   orderId,
   size = "medium",
+  asMenuItem = false,
+  onOpen,
 }: {
   orderId: string;
+  asMenuItem?: boolean;
+  onOpen?: () => void;
   size?: "small" | "medium";
 }) {
   const [isOpen, setIsOpen] = useState(false);
@@ -32,19 +37,22 @@ export default function ReopenOrderButton({
   const { reopen, isLoading } = useDailyOrderStore();
   const router = useRouter();
 
+  function openDialog() {
+    setMessage("");
+    setDeadline(getDefaultDeadline(new Date()));
+    setIsOpen(true);
+    onOpen?.();
+  }
+
   return (
     <>
-      <Button
-        variant="outlined"
-        size={size}
-        onClick={() => {
-          setMessage("");
-          setDeadline(getDefaultDeadline(new Date()));
-          setIsOpen(true);
-        }}
-      >
-        再次開單
-      </Button>
+      {asMenuItem ? (
+        <MenuItem onClick={openDialog}>再次開單</MenuItem>
+      ) : (
+        <Button variant="outlined" size={size} onClick={openDialog}>
+          再次開單
+        </Button>
+      )}
       <Dialog
         open={isOpen}
         onClose={() => {

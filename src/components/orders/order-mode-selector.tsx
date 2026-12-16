@@ -84,16 +84,28 @@ export default function OrderModeSelector({ category = "other" }: { category?: D
           );
         })}
       </Box>
-      <Button
-        variant="contained"
-        onClick={() =>
-          router.push(
-            mode === "daily" ? `/orders/create/daily?category=${category}` : "/groups/create",
-          )
-        }
+      <Box
+        sx={{
+          display: "flex",
+          flexDirection: { xs: "column-reverse", md: "row" },
+          justifyContent: "space-between",
+          gap: "12px",
+          mt: "20px",
+          "& .MuiButton-root": { minHeight: 44 },
+        }}
       >
-        下一步
-      </Button>
+        <Button onClick={() => router.push("/")}>返回</Button>
+        <Button
+          variant="contained"
+          onClick={() =>
+            router.push(
+              mode === "daily" ? `/orders/create/daily?category=${category}` : "/groups/create",
+            )
+          }
+        >
+          下一步：基本資料
+        </Button>
+      </Box>
     </Box>
   );
 }

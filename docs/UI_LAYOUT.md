@@ -42,7 +42,7 @@
 | 標題 | h1 29px、h2 22px、h3 16px |
 | 共用 Hero | 桌面最小高度 540px、上下 padding 28px、左右欄 45%／55% |
 | 共用插畫容器 | 桌面最大 580px、比例 5：4；800px 以下隱藏且不掛載插畫 |
-| Hero 主標題 | 桌面 56px、441–800px 為 32px、440px 以下 28px；行高 1.13 |
+| Hero 主標題 | 桌面 56px；800px 以下單行，clamp(24px, 7.2vw, 32px)；行高 1.13 |
 | Hero 說明／輔助文字 | 17px／12.5px；說明最大寬度 480px；桌面保留兩至三行，手機自然高度 |
 | Hero CTA | 高度 44px、間距 12px、最小寬度 106px |
 | 面板 | 圓角 14px、padding 20px（440px 以下 14px）、1px 細框、無陰影 |
@@ -107,7 +107,7 @@
 
 正常動畫與導覽切換驗收：五種寬度各實際切換至團購及返回首頁，每頁連續取樣 16 次（每次間隔 500ms），共 160 次。Hero 高度與下方起點保持穩定，所有圖片邊界均在插畫外框內，無水平溢出；首頁 7 組、團購 9 組動畫正常運作。詳見[動態量測](../design-reference/hero-consistency/motion-navigation.json)。
 
-### 手機精簡版驗收（2026-12-16）
+### 前次手機精簡版驗收（單行標題與導覽更新前）
 
 兩頁共用相同 RWD 規則，未修改分類、搜尋、訂單列表或商業邏輯。
 
@@ -119,3 +119,18 @@
 已實際檢視兩種尺寸的並排畫面，兩頁對應文字與按鈕位置一致。手機沒有 Hero 圖片或動畫；網路紀錄中團購仍載入列表卡片共用的購物袋圖片，並非隱藏 Hero 發出的下載。桌面正常模式維持首頁 7 組、團購 9 組動畫，減少動態效果模式停止動畫。分類、搜尋及列表提早約 409px 呈現。
 
 截圖：[390px](../design-reference/hero-mobile/comparison-390.png)、[1440px](../design-reference/hero-mobile/comparison-1440.png)；[位置與圖片請求紀錄](../design-reference/hero-mobile/measurements.json)。
+
+## 手機 UX 調整（2026-12-16）
+
+本節依最新需求更新 V2.2 手機配置，其餘字體、色票與桌面 Hero 保持不變。
+
+- **Hero**：800px 以下不掛載插畫，標題隱藏強制換行，以 `clamp(24px, 7.2vw, 32px)` 單行顯示。桌面保留兩行 56px 標題。分類沿用 2×2 等寬、84px 等高卡片。
+- **導覽**：800px 以下改用右上 Hamburger 與右側 MUI Drawer，依序為首頁、我的訂單、歷史紀錄、探索團購，最後提供紅色建立訂單按鈕。點選入口即關閉，保留關閉按鈕、遮罩與 Escape 操作。桌面導覽不變。
+- **訂單管理**：手機統計卡下方為等寬分享訂單／參與訂購，分享為主要按鈕。標題右側 MoreVert 收納匯出、複製、再次開單及取消；截止／完成獨立保留在明細下方。沿用發起人權限、結束狀態、載入禁用、再次開單確認對話框及展示模式提示，未修改 API 或狀態管理。
+- **建立流程**：模式頁下一步文字為「下一步：基本資料」。模式頁與共用步驟操作列，桌面返回在左、前進在右；手機主要操作滿版在上，返回／上一步在下。點擊高度至少 44px，後續步驟與送出仍使用原有文字及驗證。
+
+已以獨立瀏覽器示範資料驗證 390px、1440px：兩頁 Hero 無溢出，手機單行、桌面保持兩行；Drawer 路由切換後關閉；分享與複製內容正確；再次開單對話框可開啟與取消；截單後顯示完成操作；非發起人無管理選單；下一步導向原基本資料路由。沒有變更使用者既有訂單。
+
+截圖：[手機首頁](../design-reference/mobile-ux/home-390.png)、[手機導覽](../design-reference/mobile-ux/drawer-390.png)、[手機管理頁](../design-reference/mobile-ux/manage-390.png)、[更多操作](../design-reference/mobile-ux/more-menu-390.png)、[手機建立流程](../design-reference/mobile-ux/create-390.png)、[桌面首頁](../design-reference/mobile-ux/home-1440.png)、[桌面管理頁](../design-reference/mobile-ux/manage-1440.png)、[桌面建立流程](../design-reference/mobile-ux/create-1440.png)。
+
+Lint、Typecheck、14 個測試檔案共 222 項測試及 Build 通過。

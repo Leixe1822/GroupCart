@@ -4,15 +4,19 @@
  * 全站導覽列：品牌名稱與四個主要入口，目前頁面會加上底線。
  */
 
+import { useState } from "react";
+import MenuRounded from "@mui/icons-material/MenuRounded";
+import CloseRounded from "@mui/icons-material/CloseRounded";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Box, Button } from "@mui/material";
+import { Box, Button, Drawer, IconButton } from "@mui/material";
 import PageContainer from "./page-container";
-import { isNavigationActive, navigationItems } from "./navigation";
+import { isNavigationActive, navigationItems, mobileNavigationItems } from "./navigation";
 
-/** 依 V2.2 定稿，手機同樣直接列出四個入口並換行，不收合成選單。 */
+/** 桌面保留 V2.2 導覽，手機以右側 Drawer 呈現相同路由入口。 */
 export default function Navbar() {
   const pathname = usePathname();
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   return (
     <Box component="header" sx={{ bgcolor: "background.default" }}>
@@ -46,7 +50,7 @@ export default function Navbar() {
           component="nav"
           aria-label="主要導覽"
           sx={{
-            display: "flex",
+            display: { xs: "none", md: "flex" },
             alignItems: "center",
             flexWrap: "wrap",
             gap: { xs: "15px", md: "24px" },
@@ -86,6 +90,69 @@ export default function Navbar() {
             );
           })}
         </Box>
+        <IconButton
+          aria-label="開啟導覽選單"
+          aria-expanded={isMenuOpen}
+          aria-controls="mobile-navigation"
+          onClick={() => setIsMenuOpen(true)}
+          sx={{ display: { xs: "inline-flex", md: "none" }, minWidth: 44, minHeight: 44 }}
+        >
+          <MenuRounded />
+        </IconButton>
+        <Drawer
+          anchor="right"
+          open={isMenuOpen}
+          onClose={() => setIsMenuOpen(false)}
+          sx={{ display: { xs: "block", md: "none" } }}
+        >
+          <Box
+            id="mobile-navigation"
+            component="nav"
+            aria-label="手機導覽"
+            sx={{
+              width: 280,
+              maxWidth: "85vw",
+              p: "20px",
+              display: "flex",
+              flexDirection: "column",
+              gap: "8px",
+            }}
+          >
+            <IconButton
+              aria-label="關閉導覽選單"
+              onClick={() => setIsMenuOpen(false)}
+              sx={{ alignSelf: "flex-end", minWidth: 44, minHeight: 44 }}
+            >
+              <CloseRounded />
+            </IconButton>
+            {mobileNavigationItems.map(({ href, label }) => (
+              <Button
+                key={href}
+                component={Link}
+                href={href}
+                aria-current={
+                  isNavigationActive(pathname, href) &&
+                  !(href === "/orders" && pathname === "/history")
+                    ? "page"
+                    : undefined
+                }
+                onClick={() => setIsMenuOpen(false)}
+                sx={{ justifyContent: "flex-start", minHeight: 44 }}
+              >
+                {label}
+              </Button>
+            ))}
+            <Button
+              component={Link}
+              href="/orders/create"
+              variant="contained"
+              onClick={() => setIsMenuOpen(false)}
+              sx={{ mt: "12px", minHeight: 44 }}
+            >
+              建立訂單
+            </Button>
+          </Box>
+        </Drawer>
       </PageContainer>
     </Box>
   );

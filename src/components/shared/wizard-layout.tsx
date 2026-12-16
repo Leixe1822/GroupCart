@@ -1,3 +1,4 @@
+/** 日常與團購建立流程的共用步驟、操作列與預覽。 */
 "use client";
 
 import type { FormEvent, ReactNode } from "react";
@@ -107,7 +108,16 @@ export default function WizardLayout({
           >
             {children}
             {error}
-            <Box sx={{ display: "flex", justifyContent: "space-between", gap: "12px", mt: "18px" }}>
+            <Box
+              sx={{
+                display: "flex",
+                flexDirection: { xs: "column-reverse", md: "row" },
+                justifyContent: "space-between",
+                gap: "12px",
+                mt: "18px",
+                "& .MuiButton-root": { minHeight: 44 },
+              }}
+            >
               {currentStep > 0 ? (
                 <Button variant="outlined" onClick={() => onStepChange(currentStep - 1)}>
                   上一步

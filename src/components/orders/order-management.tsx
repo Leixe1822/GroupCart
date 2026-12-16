@@ -4,7 +4,9 @@
  * 單筆訂單管理內容：統計、明細、收款、複製店家訂單文字、截單與完成。
  */
 
-import { Alert, Box, Button, Typography } from "@mui/material";
+import { useState } from "react";
+import MoreVert from "@mui/icons-material/MoreVert";
+import { Alert, Box, Button, Typography, IconButton, Menu, MenuItem } from "@mui/material";
 import WorkspaceShell from "@/components/layout/workspace-shell";
 import RouteButton from "@/components/route-button";
 import { useCopy } from "@/components/shared/copy-feedback";
@@ -26,6 +28,7 @@ export default function OrderManagement({ id }: { id: string }) {
   const { order, status, isHost } = useOrder(id);
   const { setStatus, setPayment, isLoading, error } = useDailyOrderStore();
   const { copy, feedback } = useCopy();
+  const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
 
   if (!order || !status)
     return (
@@ -73,6 +76,7 @@ export default function OrderManagement({ id }: { id: string }) {
             <Button
               variant="contained"
               size="small"
+              sx={{ display: { xs: "none", md: "inline-flex" } }}
               disabled={order.lines.length === 0}
               onClick={() =>
                 void copy(formatParticipantDetails(order), "已複製參與者明細，可貼到試算表或訊息")
@@ -80,6 +84,62 @@ export default function OrderManagement({ id }: { id: string }) {
             >
               匯出訂單
             </Button>
+          )}
+          {isHost && (
+            <IconButton
+              aria-label="更多訂單操作"
+              aria-controls={menuAnchor ? "order-actions-menu" : undefined}
+              aria-haspopup="menu"
+              aria-expanded={Boolean(menuAnchor)}
+              onClick={(event) => setMenuAnchor(event.currentTarget)}
+              sx={{ display: { xs: "inline-flex", md: "none" }, minWidth: 44, minHeight: 44 }}
+            >
+              <MoreVert />
+            </IconButton>
+          )}
+          {isHost && (
+            <Menu
+              id="order-actions-menu"
+              anchorEl={menuAnchor}
+              open={Boolean(menuAnchor)}
+              onClose={() => setMenuAnchor(null)}
+              keepMounted
+              sx={{ display: { xs: "block", md: "none" } }}
+            >
+              <MenuItem
+                disabled={order.lines.length === 0}
+                onClick={() => {
+                  setMenuAnchor(null);
+                  void copy(
+                    formatParticipantDetails(order),
+                    "已複製參與者明細，可貼到試算表或訊息",
+                  );
+                }}
+              >
+                匯出訂單
+              </MenuItem>
+              <MenuItem
+                onClick={() => {
+                  setMenuAnchor(null);
+                  void copy(formatStoreSummary(order), "已複製店家訂單");
+                }}
+              >
+                複製訂單
+              </MenuItem>
+              <ReopenOrderButton orderId={id} asMenuItem onOpen={() => setMenuAnchor(null)} />
+              {!isEnded && (
+                <MenuItem
+                  disabled={isLoading}
+                  sx={{ color: "error.main" }}
+                  onClick={() => {
+                    setMenuAnchor(null);
+                    void setStatus(id, "cancelled");
+                  }}
+                >
+                  取消訂單
+                </MenuItem>
+              )}
+            </Menu>
           )}
         </Box>
       </Box>
@@ -103,30 +163,58 @@ export default function OrderManagement({ id }: { id: string }) {
             order={order}
             isLoading={isLoading}
             canChangePayment={status !== "cancelled"}
+            actions={
+              <Box
+                sx={{
+                  display: { xs: "grid", md: "none" },
+                  gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+                  gap: "12px",
+                  mb: "20px",
+                  "& .MuiButton-root": { minHeight: 44 },
+                }}
+              >
+                <Button
+                  variant="contained"
+                  onClick={() =>
+                    void copy(
+                      `${window.location.origin}/orders/${order.id}`,
+                      "已複製分享連結，可貼到 LINE 群組",
+                    )
+                  }
+                >
+                  分享訂單
+                </Button>
+                <RouteButton href={`/orders/${id}`} variant="outlined">
+                  參與訂購
+                </RouteButton>
+              </Box>
+            }
             onPaymentChange={(memberId, payment) => void setPayment(id, memberId, payment)}
           />
-          <Box sx={{ ...actionRowStyle, mt: "30px" }}>
-            <Button
-              variant="outlined"
-              onClick={() => void copy(formatStoreSummary(order), "已複製店家訂單")}
-            >
-              複製訂單
-            </Button>
-            <Button
-              variant="outlined"
-              onClick={() =>
-                void copy(
-                  `${window.location.origin}/orders/${order.id}`,
-                  "已複製分享連結，可貼到 LINE 群組",
-                )
-              }
-            >
-              分享訂單
-            </Button>
-            <RouteButton href={`/orders/${id}`} variant="outlined">
-              前往參與訂購
-            </RouteButton>
-            <ReopenOrderButton orderId={id} />
+          <Box sx={{ ...actionRowStyle, mt: "30px", "& .MuiButton-root": { minHeight: 44 } }}>
+            <Box sx={{ ...actionRowStyle, display: { xs: "none", md: "flex" } }}>
+              <Button
+                variant="outlined"
+                onClick={() => void copy(formatStoreSummary(order), "已複製店家訂單")}
+              >
+                複製訂單
+              </Button>
+              <Button
+                variant="outlined"
+                onClick={() =>
+                  void copy(
+                    `${window.location.origin}/orders/${order.id}`,
+                    "已複製分享連結，可貼到 LINE 群組",
+                  )
+                }
+              >
+                分享訂單
+              </Button>
+              <RouteButton href={`/orders/${id}`} variant="outlined">
+                前往參與訂購
+              </RouteButton>
+              <ReopenOrderButton orderId={id} />
+            </Box>
 
             {/* 訂單還沒結束時，截止／完成與取消按鈕接在同一列 */}
             {!isEnded && (
@@ -151,6 +239,7 @@ export default function OrderManagement({ id }: { id: string }) {
                 <Button
                   variant="outlined"
                   color="error"
+                  sx={{ display: { xs: "none", md: "inline-flex" } }}
                   disabled={isLoading}
                   onClick={() => void setStatus(id, "cancelled")}
                 >

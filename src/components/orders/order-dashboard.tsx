@@ -4,7 +4,7 @@
  * 訂單管理的三個分頁：參與者明細、品項統計、收款管理。
  */
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import {
   Box,
   Button,
@@ -35,6 +35,7 @@ type DashboardTab = "participants" | "items" | "payments";
 
 interface DashboardProps {
   order: DailyOrder;
+  actions?: ReactNode;
   isLoading: boolean;
   canChangePayment: boolean;
   onPaymentChange: (memberId: string, status: "paid" | "unpaid") => void;
@@ -50,6 +51,7 @@ const wrappingCell = { whiteSpace: "normal", minWidth: 150 };
 
 export default function OrderDashboard({
   order,
+  actions,
   isLoading,
   canChangePayment,
   onPaymentChange,
@@ -76,6 +78,7 @@ export default function OrderDashboard({
         <StatCard title="訂單總額" value={formatMoney(totalDailyLines(order.lines))} />
         <StatCard title="尚未收款" value={formatMoney(outstanding)} emphasized />
       </Box>
+      {actions}
       <Tabs
         value={tab}
         onChange={(_, value: DashboardTab) => setTab(value)}

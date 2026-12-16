@@ -7,7 +7,11 @@ import HomePage from "@/app/page";
 import DailyHeroIllustration from "@/components/home/daily-hero-illustration";
 import HeroIllustration from "@/components/home/hero-illustration";
 import GroupsPage from "@/app/groups/page";
-import { isNavigationActive, navigationItems } from "@/components/layout/navigation";
+import {
+  isNavigationActive,
+  navigationItems,
+  mobileNavigationItems,
+} from "@/components/layout/navigation";
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn() }),
@@ -86,4 +90,13 @@ test("團購插畫保留原十個素材圖層", () => {
   expect((html.match(/<img\b/g) ?? []).length).toBe(10);
   expect(html).toContain('src="/images/hero/group-card.png"');
   expect(html).toContain('src="/images/hero/shopping-bag.png"');
+});
+
+test("手機導覽依序提供首頁、訂單、歷史及團購入口", () => {
+  expect(mobileNavigationItems.map((item) => item.href)).toEqual([
+    "/",
+    "/orders",
+    "/history",
+    "/groups",
+  ]);
 });

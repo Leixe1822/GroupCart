@@ -9,6 +9,14 @@ export const navigationItems = [
   { href: "/orders/create", label: "建立訂單" },
 ];
 
+/** 手機獨立提供歷史入口，其餘項目沿用共用導覽資料。 */
+export const mobileNavigationItems = [
+  navigationItems[0],
+  navigationItems[2],
+  { href: "/history", label: "歷史紀錄" },
+  navigationItems[1],
+];
+
 /** 判斷導覽項目是否要顯示為「目前頁面」；子頁面會歸屬到對應的上層項目。 */
 export function isNavigationActive(pathname: string, href: string): boolean {
   if (href === "/orders/create") return pathname === href || pathname.startsWith(`${href}/`);

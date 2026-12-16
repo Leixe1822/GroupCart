@@ -50,7 +50,9 @@ export default function HeroLayout({
           id="hero-title"
           variant="h1"
           sx={{
-            fontSize: { xs: 28, sm: 32, md: 56 },
+            fontSize: { xs: "clamp(24px, 7.2vw, 32px)", md: 56 },
+            whiteSpace: { xs: "nowrap", md: "normal" },
+            "& br": { display: { xs: "none", md: "initial" } },
             lineHeight: 1.13,
             letterSpacing: "-2px",
             my: { xs: "12px", md: "20px" },

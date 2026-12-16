@@ -96,8 +96,8 @@ describe("首頁與全站導覽", () => {
     expect(isNavigationActive(pathname, href)).toBe(expected);
   });
 
-  // V2.2 定稿的手機版直接列出四個入口並換行，不再收合為彈出選單。
-  test("導覽標記目前頁面，且所有寬度都直接列出四個入口", () => {
+  // 桌面維持原入口，手機提供具可存取名稱的 Drawer 開關。
+  test("導覽標記目前頁面，並提供手機選單開關", () => {
     const html = renderToStaticMarkup(
       <ThemeProvider theme={theme}>
         <Navbar />
@@ -107,7 +107,7 @@ describe("首頁與全站導覽", () => {
     expect(html).toContain('aria-label="主要導覽"');
     for (const href of ["/", "/groups", "/orders", "/orders/create"])
       expect(html).toContain(`href="${href}"`);
-    expect(html).not.toContain("aria-haspopup");
+    expect(html).toContain('aria-label="開啟導覽選單"');
     expect(html).not.toContain('href="/design-system"');
   });
 

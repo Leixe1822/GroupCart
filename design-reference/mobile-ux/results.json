@@ -1,0 +1,42 @@
+[
+  {
+    "width": 390,
+    "name": "home",
+    "metric": {
+      "height": 32,
+      "line": 31.7304,
+      "width": 354,
+      "scroll": 354
+    }
+  },
+  {
+    "width": 390,
+    "name": "groups",
+    "metric": {
+      "height": 32,
+      "line": 31.7304,
+      "width": 354,
+      "scroll": 354
+    }
+  },
+  {
+    "width": 1440,
+    "name": "home",
+    "metric": {
+      "height": 127,
+      "line": 63.28,
+      "width": 518,
+      "scroll": 518
+    }
+  },
+  {
+    "width": 1440,
+    "name": "groups",
+    "metric": {
+      "height": 127,
+      "line": 63.28,
+      "width": 518,
+      "scroll": 518
+    }
+  }
+]
