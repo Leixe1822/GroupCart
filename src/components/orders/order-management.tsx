@@ -19,6 +19,8 @@ import {
 } from "@/lib/dailyOrderPresentation";
 import { formatGroupDeadline } from "@/lib/groupPresentation";
 import { useDailyOrderStore } from "@/store/dailyOrderStore";
+import EditMenuDialog from "./edit-menu-dialog";
+import EditOrderInfoDialog from "./edit-order-info-dialog";
 import MenuPhotosEditor from "./menu-photos-editor";
 import MockIdentity from "./mock-identity";
 import OrderDashboard from "./order-dashboard";
@@ -31,6 +33,8 @@ export default function OrderManagement({ id }: { id: string }) {
   const { setStatus, setPayment, isLoading, error } = useDailyOrderStore();
   const { copy, feedback } = useCopy();
   const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
+  const [isEditingInfo, setIsEditingInfo] = useState(false);
+  const [isEditingMenu, setIsEditingMenu] = useState(false);
 
   if (!order || !status)
     return (
@@ -106,6 +110,28 @@ export default function OrderManagement({ id }: { id: string }) {
               keepMounted
               sx={{ display: { xs: "block", md: "none" } }}
             >
+              {status === "open" && (
+                <MenuItem
+                  disabled={isLoading}
+                  onClick={() => {
+                    setMenuAnchor(null);
+                    setIsEditingInfo(true);
+                  }}
+                >
+                  編輯訂單
+                </MenuItem>
+              )}
+              {status === "open" && (
+                <MenuItem
+                  disabled={isLoading}
+                  onClick={() => {
+                    setMenuAnchor(null);
+                    setIsEditingMenu(true);
+                  }}
+                >
+                  編輯菜單
+                </MenuItem>
+              )}
               <MenuItem
                 disabled={order.lines.length === 0}
                 onClick={() => {
@@ -199,6 +225,24 @@ export default function OrderManagement({ id }: { id: string }) {
           />
           <Box sx={{ ...actionRowStyle, mt: "30px", "& .MuiButton-root": { minHeight: 44 } }}>
             <Box sx={{ ...actionRowStyle, display: { xs: "none", md: "flex" } }}>
+              {status === "open" && (
+                <Button
+                  variant="outlined"
+                  disabled={isLoading}
+                  onClick={() => setIsEditingInfo(true)}
+                >
+                  編輯訂單
+                </Button>
+              )}
+              {status === "open" && (
+                <Button
+                  variant="outlined"
+                  disabled={isLoading}
+                  onClick={() => setIsEditingMenu(true)}
+                >
+                  編輯菜單
+                </Button>
+              )}
               <Button
                 variant="outlined"
                 onClick={() => void copy(formatStoreSummary(order), "已複製店家訂單")}
@@ -254,6 +298,13 @@ export default function OrderManagement({ id }: { id: string }) {
               </>
             )}
           </Box>
+          {/* 編輯途中截單時保留對話框，讓發起人看到無法儲存的原因 */}
+          {isEditingInfo && (
+            <EditOrderInfoDialog order={order} onClose={() => setIsEditingInfo(false)} />
+          )}
+          {isEditingMenu && (
+            <EditMenuDialog order={order} onClose={() => setIsEditingMenu(false)} />
+          )}
           {feedback}
           <Typography variant="caption" color="textSecondary" component="p" sx={{ mt: "16px" }}>
             訂單代碼：{order.id}

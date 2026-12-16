@@ -3,6 +3,7 @@
  */
 
 import { z } from "zod";
+import { getDeadlineError } from "./deadline";
 import { isDeadlineReached } from "./orderValidation";
 import { MAX_MENU_IMAGES } from "./groupImages";
 import { imageDataUrlSchema } from "./validation";
@@ -69,6 +70,29 @@ export const dailyOrderInputSchema = z.object({
     .optional(),
 });
 
+/** 編輯訂單基本資料時的輸入格式，規則與建立時相同。 */
+export const dailyOrderInfoSchema = dailyOrderInputSchema.pick({
+  name: true,
+  storeName: true,
+  note: true,
+  hostName: true,
+  deadline: true,
+});
+
+/** 建立與編輯表單共用：檢查基本資料的必填欄位與截止時間；null 代表有效。 */
+export function getOrderInfoError(info: {
+  name: string;
+  hostName: string;
+  storeName: string;
+  deadline: string;
+}): string | null {
+  if (!info.name.trim()) return "請填寫訂單名稱";
+  if (!info.hostName.trim()) return "請填寫你的名字";
+  if (!info.storeName.trim()) return "請填寫店家名稱";
+
+  return getDeadlineError(info.deadline, new Date());
+}
+
 /** 參與者點一個品項時的輸入格式。 */
 export const dailyLineInputSchema = z.object({
   productId: requiredTextSchema,
@@ -89,6 +113,25 @@ export function assertDailyOpen(order: DailyOrder, now: Date) {
 /** 只有發起人能管理訂單（截單、收款等）。 */
 export function assertDailyHost(order: DailyOrder, actorId: string) {
   if (order.hostId !== actorId) throw new Error("只有發起人可以管理訂單");
+}
+
+/** 有效明細用到的品項代碼；這些品項已有人點，不能再修改或刪除。 */
+export function getOrderedProductIds(order: DailyOrder): string[] {
+  const activeLines = order.lines.filter((line) => line.status === "active");
+
+  return [...new Set(activeLines.map((line) => line.productId))];
+}
+
+/** 已有人點的品項必須原封不動保留在新菜單中，否則丟出錯誤。 */
+export function assertOrderedProductsUnchanged(order: DailyOrder, products: MenuProduct[]) {
+  for (const id of getOrderedProductIds(order)) {
+    const current = order.products.find((product) => product.id === id);
+    const next = products.find((product) => product.id === id);
+
+    // 兩邊都經過同一份 Zod 格式解析，欄位順序一致，可以直接比對序列化結果
+    if (current && JSON.stringify(current) !== JSON.stringify(next))
+      throw new Error(`「${current.name}」已有人點，無法修改或刪除`);
+  }
 }
 
 /** 確認金額是非負的安全整數；超出範圍就丟出錯誤，避免金額計算出錯。 */

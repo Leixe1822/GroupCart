@@ -19,7 +19,7 @@ import {
 } from "@mui/material";
 import MoneyInput from "@/components/shared/money-input";
 import Notice from "@/components/shared/notice";
-import { createDraftProduct } from "@/lib/menuDraft";
+import { copyOwnOptionGroups, createDraftProduct, keepLockedProducts } from "@/lib/menuDraft";
 import type { DailyCategory } from "@/types/dailyOrder";
 import type { MenuDraft, MenuDraftProduct } from "@/types/menuTemplate";
 import MenuImportDialog from "./menu-import-dialog";
@@ -30,12 +30,25 @@ export default function MenuEditor({
   draft,
   category,
   onChange,
+  lockedProductIds = [],
 }: {
   draft: MenuDraft;
   category: DailyCategory;
   onChange: (draft: MenuDraft) => void;
+  /** 已有人點、不能修改或移除的品項；建立訂單時不需要傳。 */
+  lockedProductIds?: string[];
 }) {
   const [dialog, setDialog] = useState<"template" | "paste" | "scan" | null>(null);
+
+  const isLocked = (id: string) => lockedProductIds.includes(id);
+
+  // 客製化設定只列出可修改的品項；範本、匯入與設定的結果都要保留鎖定品項
+  const editableDraft = {
+    ...draft,
+    products: draft.products.filter((product) => !isLocked(product.id)),
+  };
+  const changeEditable = (next: MenuDraft) =>
+    onChange(keepLockedProducts(draft, next, lockedProductIds));
 
   // 只更新指定品項，其他品項維持不變
   const updateProduct = (id: string, changes: Partial<MenuDraftProduct>) =>
@@ -78,6 +91,8 @@ export default function MenuEditor({
                 <TableCell sx={{ minWidth: 120 }}>
                   <TextField
                     value={product.name}
+                    disabled={isLocked(product.id)}
+                    helperText={isLocked(product.id) && "已有人點，無法修改"}
                     slotProps={{ htmlInput: { "aria-label": `品項 ${index + 1} 名稱` } }}
                     onChange={(event) => updateProduct(product.id, { name: event.target.value })}
                   />
@@ -86,6 +101,7 @@ export default function MenuEditor({
                   <MoneyInput
                     label={`品項 ${index + 1} 單價（元）`}
                     value={product.price}
+                    disabled={isLocked(product.id)}
                     onChange={(price) => updateProduct(product.id, { price: price ?? 0 })}
                   />
                 </TableCell>
@@ -93,6 +109,7 @@ export default function MenuEditor({
                   <Button
                     variant="outlined"
                     size="small"
+                    disabled={isLocked(product.id)}
                     aria-label={`移除品項 ${product.name || index + 1}`}
                     onClick={() =>
                       onChange({
@@ -113,17 +130,22 @@ export default function MenuEditor({
         variant="outlined"
         size="small"
         sx={{ mt: "14px" }}
-        onClick={() => onChange({ ...draft, products: [...draft.products, createDraftProduct()] })}
+        onClick={() =>
+          onChange({
+            ...draft,
+            products: [...draft.products, ...copyOwnOptionGroups(draft, [createDraftProduct()])],
+          })
+        }
       >
         ＋ 新增品項
       </Button>
       <Box component="hr" sx={{ border: 0, borderTop: 1, borderColor: "divider", my: "20px" }} />
-      <MenuSettings draft={draft} category={category} onChange={onChange} />
+      <MenuSettings draft={editableDraft} category={category} onChange={changeEditable} />
       {dialog === "template" && (
         <MenuTemplateDialog
           draft={draft}
           category={category}
-          onApply={onChange}
+          onApply={changeEditable}
           onClose={() => setDialog(null)}
         />
       )}
@@ -131,12 +153,13 @@ export default function MenuEditor({
         <MenuImportDialog
           mode={dialog}
           onClose={() => setDialog(null)}
-          onImport={(products, behavior) =>
-            onChange({
+          onImport={(products, behavior) => {
+            const newProducts = copyOwnOptionGroups(draft, products);
+            changeEditable({
               ...draft,
-              products: behavior === "append" ? [...draft.products, ...products] : products,
-            })
-          }
+              products: behavior === "append" ? [...draft.products, ...newProducts] : newProducts,
+            });
+          }}
         />
       )}
     </>

@@ -1,8 +1,11 @@
 import { describe, expect, test } from "vitest";
 import {
   cloneMenuDraft,
+  copyOwnOptionGroups,
   createDraftProduct,
   getMenuDraftError,
+  keepLockedProducts,
+  menuDraftFromProducts,
   removeSharedGroup,
   resolveMenuProducts,
   setProductOverride,
@@ -74,6 +77,74 @@ describe("共用客製化群組與品項覆寫", () => {
     );
     expect(next.products[0].overrides).toEqual({});
     expect(next.sharedGroups.map((group) => group.id)).not.toContain("ice");
+  });
+
+  test("既有菜單轉成草稿再展開，內容與順序完全相同，且不影響原資料", () => {
+    const products = resolveMenuProducts(getDrinkDraft());
+    // 各品項的群組可以不同
+    products[1].optionGroups = products[1].optionGroups.slice(1, 3);
+    products[2].optionGroups = [];
+
+    const draft = menuDraftFromProducts(products);
+    expect(draft.sharedGroups).toEqual([]);
+    expect(getMenuDraftError(draft)).toBeNull();
+    expect(JSON.stringify(resolveMenuProducts(draft))).toBe(JSON.stringify(products));
+
+    draft.products[0].name = "改名";
+    expect(products[0].name).not.toBe("改名");
+  });
+
+  test("編輯既有菜單時，新品項複製最後一個有選項的品項，且彼此獨立", () => {
+    const products = resolveMenuProducts(getDrinkDraft());
+    products[1].optionGroups = products[1].optionGroups.slice(0, 2);
+    products[2].optionGroups = [];
+    const draft = menuDraftFromProducts(products);
+
+    const [added] = copyOwnOptionGroups(draft, [createDraftProduct("奶綠", 5500)]);
+    const nextDraft = { ...draft, products: [...draft.products, added] };
+    expect(resolveMenuProducts(nextDraft)[3]).toEqual({
+      id: added.id,
+      name: "奶綠",
+      price: 5500,
+      optionGroups: products[1].optionGroups,
+    });
+
+    const copiedGroup = added.overrides.size;
+    if (copiedGroup) copiedGroup.name = "改名";
+    expect(draft.products[1].overrides.size?.name).toBe("杯型");
+  });
+
+  test("建立訂單或現有品項都沒有選項時，新品項不會多出設定", () => {
+    const product = createDraftProduct("奶綠", 5500);
+    const emptyDraft = { products: [createDraftProduct("紅茶", 3000)], sharedGroups: [] };
+
+    expect(copyOwnOptionGroups(getDrinkDraft(), [product])).toEqual([product]);
+    expect(copyOwnOptionGroups(emptyDraft, [product])).toEqual([product]);
+  });
+
+  test("整份取代菜單時保留鎖定品項，未鎖定時直接採用新菜單", () => {
+    const current = getDrinkDraft();
+    const locked = current.products[1];
+    const next = { products: [createDraftProduct("新品項", 5000)], sharedGroups: [] };
+
+    expect(keepLockedProducts(current, next, [locked.id])).toEqual({
+      products: [locked, next.products[0]],
+      sharedGroups: [],
+    });
+    expect(keepLockedProducts(current, next, [])).toBe(next);
+  });
+
+  test("修改其他品項時，鎖定品項的內容與位置不變", () => {
+    const current = getDrinkDraft();
+    const [first, locked, last] = current.products;
+    const changedLast = { ...last, price: 100 };
+    const next = { ...current, products: [first, changedLast] };
+
+    expect(keepLockedProducts(current, next, [locked.id]).products).toEqual([
+      first,
+      locked,
+      changedLast,
+    ]);
   });
 
   test.each(builtInMenuTemplates.map((template) => [template.name, template] as const))(

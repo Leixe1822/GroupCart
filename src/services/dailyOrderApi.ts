@@ -7,14 +7,22 @@ import { isDeadlineReached } from "@/lib/orderValidation";
 import {
   assertDailyHost,
   assertDailyOpen,
+  assertOrderedProductsUnchanged,
   dailyDatabaseSchema,
   dailyLineInputSchema,
+  dailyOrderInfoSchema,
   dailyOrderInputSchema,
   nicknameSchema,
   priceDailyLine,
 } from "@/lib/dailyOrderValidation";
 import { totalDailyLines } from "@/lib/dailyOrderPresentation";
-import type { DailyLineInput, DailyOrder, DailyOrderInput } from "@/types/dailyOrder";
+import type {
+  DailyLineInput,
+  DailyOrder,
+  DailyOrderInfo,
+  DailyOrderInput,
+  MenuProduct,
+} from "@/types/dailyOrder";
 import { createMockRequest } from "./mockRequest";
 
 type Operation =
@@ -27,6 +35,8 @@ type Operation =
   | "close"
   | "payment"
   | "menuImages"
+  | "info"
+  | "menu"
   | "reopen"
   | "remove";
 
@@ -281,6 +291,34 @@ export function createDailyOrderApi({
       assertDailyHost(order, actorId);
       if (order.status === "cancelled") throw new Error("訂單已取消，無法修改照片");
       order.menuImages = validImages;
+      commit(order);
+
+      return order;
+    },
+    /** 發起人修改訂單基本資料；只有訂購中且未截止時可以修改，菜單品項不在此範圍。 */
+    async updateInfo(id: string, actorId: string, info: DailyOrderInfo) {
+      const validInfo = parseInput(dailyOrderInfoSchema, info);
+      await prepare("info");
+      const order = getOrder(id);
+      assertDailyHost(order, actorId);
+      if (order.status !== "open" || isDeadlineReached(order.deadline, now()))
+        throw new Error("訂單已截止，無法編輯");
+      if (isDeadlineReached(validInfo.deadline, now())) throw new Error("截止時間必須晚於目前時間");
+      const updatedOrder: DailyOrder = { ...order, ...validInfo };
+      commit(updatedOrder);
+
+      return updatedOrder;
+    },
+    /** 發起人在訂單進行中更新菜單；已有人點的品項必須保持不變。 */
+    async updateMenu(id: string, actorId: string, products: MenuProduct[]) {
+      const validProducts = parseInput(dailyOrderInputSchema.shape.products, products);
+      await prepare("menu");
+      const order = getOrder(id);
+      assertDailyHost(order, actorId);
+      if (order.status !== "open" || isDeadlineReached(order.deadline, now()))
+        throw new Error("訂單已截止，無法編輯菜單");
+      assertOrderedProductsUnchanged(order, validProducts);
+      order.products = validProducts;
       commit(order);
 
       return order;

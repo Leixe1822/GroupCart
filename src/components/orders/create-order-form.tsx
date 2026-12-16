@@ -12,7 +12,7 @@ import NativeSelect from "@/components/shared/native-select";
 import RouteButton from "@/components/route-button";
 import { useIsClient } from "@/components/shared/use-is-client";
 import WizardLayout, { WizardPreview } from "@/components/shared/wizard-layout";
-import { getDeadlineError, getDefaultDeadline } from "@/lib/deadline";
+import { getDefaultDeadline } from "@/lib/deadline";
 import {
   cloneMenuDraft,
   createDraftProduct,
@@ -20,6 +20,7 @@ import {
   resolveMenuProducts,
 } from "@/lib/menuDraft";
 import { dailyCategories, formatMoney } from "@/lib/dailyOrderPresentation";
+import { getOrderInfoError } from "@/lib/dailyOrderValidation";
 import { formatGroupDeadline } from "@/lib/groupPresentation";
 import { findBuiltInTemplate } from "@/mocks/menuTemplates";
 import { useDailyOrderStore } from "@/store/dailyOrderStore";
@@ -54,15 +55,6 @@ function createInitialMenu(category: DailyCategory): MenuDraft {
   return template
     ? cloneMenuDraft(template)
     : { products: [createDraftProduct()], sharedGroups: [] };
-}
-
-/** 檢查第一步的必填欄位與截止時間；null 代表可以進入下一步。 */
-function getBasicInfoError(info: BasicInfo): string | null {
-  if (!info.name.trim()) return "請填寫訂單名稱";
-  if (!info.hostName.trim()) return "請填寫你的名字";
-  if (!info.storeName.trim()) return "請填寫店家名稱";
-
-  return getDeadlineError(info.deadline, new Date());
 }
 
 export default function CreateOrderForm({
@@ -114,7 +106,7 @@ export function CreateOrderWizard({
 
   /** 回到前面步驟不檢查；往後則逐步驗證，停在第一個有問題的步驟。 */
   function goToStep(target: number) {
-    const validators = [() => getBasicInfoError(info), () => getMenuDraftError(menu)];
+    const validators = [() => getOrderInfoError(info), () => getMenuDraftError(menu)];
     for (let index = step; index < target; index++) {
       const message = validators[index]?.();
       if (message) {
@@ -135,7 +127,7 @@ export function CreateOrderWizard({
   }
 
   async function submit() {
-    const infoError = getBasicInfoError(info);
+    const infoError = getOrderInfoError(info);
     if (infoError) {
       setStep(0);
       setFormError(infoError);

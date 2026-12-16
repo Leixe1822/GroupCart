@@ -11,11 +11,13 @@ export default function MoneyInput({
   onChange,
   label,
   isOptional = false,
+  disabled = false,
 }: {
   value: number | null;
   onChange: (value: number | null) => void;
   label?: string;
   isOptional?: boolean;
+  disabled?: boolean;
 }) {
   const [text, setText] = useState(value === null ? "" : String(value / 100));
 
@@ -25,6 +27,7 @@ export default function MoneyInput({
   return (
     <TextField
       type="number"
+      disabled={disabled}
       value={displayedText}
       slotProps={{ htmlInput: { min: 0, step: "any", inputMode: "decimal", "aria-label": label } }}
       onChange={(event) => {

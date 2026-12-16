@@ -3,7 +3,12 @@ import { createDailyOrderApi } from "@/services/dailyOrderApi";
 import { createDailyOrderStore } from "@/store/dailyOrderStore";
 import { priceDailyLine } from "@/lib/dailyOrderValidation";
 import { getHostName, summarizeDailyOrder, totalDailyLines } from "@/lib/dailyOrderPresentation";
-import type { DailyOrderInput, DailyLineInput } from "@/types/dailyOrder";
+import type {
+  DailyOrderInfo,
+  DailyOrderInput,
+  DailyLineInput,
+  MenuProduct,
+} from "@/types/dailyOrder";
 
 const now = new Date("2030-01-01T00:00:00Z");
 
@@ -45,6 +50,16 @@ const input: DailyOrderInput = {
     },
   ],
 };
+
+const updatedInfo: DailyOrderInfo = {
+  name: "週五下午茶",
+  storeName: "新店家",
+  note: "改到會議室領取",
+  hostName: "Lexie",
+  deadline: "2030-01-03T00:00:00Z",
+};
+
+const coffee: MenuProduct = { id: "coffee", name: "咖啡", price: 5000, optionGroups: [] };
 
 const line: DailyLineInput = {
   productId: "tea",
@@ -218,6 +233,100 @@ describe("日常訂購金額與業務規則", () => {
 
     expect(next.hostName).toBe("Lexie");
     expect((await api.get(next.id)).hostName).toBe("Lexie");
+  });
+  test("發起人可以修改訂單基本資料，不影響菜單與已送出的明細", async () => {
+    const { api, id } = await setup();
+    const before = await api.saveLine(id, "guest", line);
+
+    await api.updateInfo(id, "host", updatedInfo);
+    expect(await api.get(id)).toEqual({ ...before, ...updatedInfo });
+  });
+  test("非發起人不能修改訂單基本資料", async () => {
+    const { api, id } = await setup();
+
+    await expect(api.updateInfo(id, "guest", updatedInfo)).rejects.toThrow(
+      "只有發起人可以管理訂單",
+    );
+    expect((await api.get(id)).name).toBe(input.name);
+  });
+  test("手動截止或超過截止時間後，不能修改訂單基本資料", async () => {
+    const closed = await setup();
+    await closed.api.setStatus(closed.id, "host", "closed");
+    await expect(closed.api.updateInfo(closed.id, "host", updatedInfo)).rejects.toThrow(
+      "訂單已截止，無法編輯",
+    );
+
+    const expired = await setup();
+    expired.setTime(new Date(input.deadline));
+    await expect(expired.api.updateInfo(expired.id, "host", updatedInfo)).rejects.toThrow(
+      "訂單已截止，無法編輯",
+    );
+  });
+  test("修改後的截止時間必須晚於目前時間", async () => {
+    const { api, id } = await setup();
+
+    for (const deadline of ["2029-12-31T00:00:00Z", now.toISOString()])
+      await expect(api.updateInfo(id, "host", { ...updatedInfo, deadline })).rejects.toThrow(
+        "截止時間必須晚於目前時間",
+      );
+    expect((await api.get(id)).deadline).toBe(input.deadline);
+  });
+  test("已有人點時仍可新增品項，也可修改或刪除沒人點的品項", async () => {
+    const { api, id } = await setup();
+    const [tea] = input.products;
+    const { lines } = await api.saveLine(id, "guest", line);
+
+    await api.updateMenu(id, "host", [tea, coffee]);
+    expect((await api.get(id)).products).toEqual([tea, coffee]);
+
+    const changedCoffee = { ...coffee, name: "冰咖啡", price: 5500 };
+    await api.updateMenu(id, "host", [tea, changedCoffee]);
+    expect((await api.get(id)).products).toEqual([tea, changedCoffee]);
+
+    await api.updateMenu(id, "host", [tea]);
+    const order = await api.get(id);
+    expect(order.products).toEqual([tea]);
+    expect(order.lines).toEqual(lines);
+  });
+  test("已有人點的品項不能修改或刪除，明細取消後才可以", async () => {
+    const { api, id } = await setup();
+    const [tea] = input.products;
+    const order = await api.saveLine(id, "guest", line);
+    const changedOptions = structuredClone(tea);
+    changedOptions.optionGroups[1].values[0].extraPrice = 2000;
+
+    for (const products of [
+      [{ ...tea, name: "綠茶" }, coffee],
+      [{ ...tea, price: 4000 }, coffee],
+      [changedOptions, coffee],
+      [coffee],
+    ])
+      await expect(api.updateMenu(id, "host", products)).rejects.toThrow(
+        "「紅茶」已有人點，無法修改或刪除",
+      );
+    expect((await api.get(id)).products).toEqual([tea]);
+
+    await api.cancelLine(id, "guest", order.lines[0].id);
+    await api.updateMenu(id, "host", [coffee]);
+    expect((await api.get(id)).products).toEqual([coffee]);
+  });
+  test("非發起人不能修改菜單", async () => {
+    const { api, id } = await setup();
+
+    await expect(api.updateMenu(id, "guest", [coffee])).rejects.toThrow("只有發起人可以管理訂單");
+  });
+  test("手動截止或超過截止時間後，不能修改菜單", async () => {
+    const closed = await setup();
+    await closed.api.setStatus(closed.id, "host", "closed");
+    await expect(closed.api.updateMenu(closed.id, "host", [coffee])).rejects.toThrow(
+      "訂單已截止，無法編輯菜單",
+    );
+
+    const expired = await setup();
+    expired.setTime(new Date(input.deadline));
+    await expect(expired.api.updateMenu(expired.id, "host", [coffee])).rejects.toThrow(
+      "訂單已截止，無法編輯菜單",
+    );
   });
   test("只有發起人可以刪除已結束的訂單，刪除後不再出現在清單", async () => {
     const { api, id } = await setup();

@@ -34,16 +34,82 @@ export function resolveOptionGroup(
   return override === undefined ? sharedGroup : override;
 }
 
+/** 取得品項自有、不屬於共用群組的客製化群組。 */
+export function getOwnOptionGroups(draft: MenuDraft, product: MenuDraftProduct): OptionGroup[] {
+  return Object.entries(product.overrides)
+    .filter(([groupId]) => !draft.sharedGroups.some((group) => group.id === groupId))
+    .map(([, group]) => group)
+    .filter((group) => group !== null);
+}
+
+/**
+ * 讓新品項沿用現有品項的自有群組，來源是清單中最後一個有自有群組的品項。
+ * 共用群組本來就會套用到新品項，因此建立訂單的草稿不會複製任何內容。
+ */
+export function copyOwnOptionGroups(
+  draft: MenuDraft,
+  newProducts: MenuDraftProduct[],
+): MenuDraftProduct[] {
+  const sourceGroups =
+    draft.products
+      .map((product) => getOwnOptionGroups(draft, product))
+      .findLast((groups) => groups.length > 0) ?? [];
+
+  return newProducts.map((product) => ({
+    ...product,
+    overrides: {
+      ...Object.fromEntries(sourceGroups.map((group) => [group.id, structuredClone(group)])),
+      ...product.overrides,
+    },
+  }));
+}
+
 /** 建立訂單時才把共用群組展開到各品項，讓參與者端與價格驗證沿用既有結構。 */
 export function resolveMenuProducts(draft: MenuDraft): MenuProduct[] {
-  return draft.products.map(({ id, name, price, overrides }) => ({
-    id,
-    name,
-    price,
-    optionGroups: draft.sharedGroups
-      .map((group) => resolveOptionGroup({ id, name, price, overrides }, group))
-      .filter((group) => group !== null),
+  return draft.products.map((product) => ({
+    id: product.id,
+    name: product.name,
+    price: product.price,
+    optionGroups: [
+      ...draft.sharedGroups
+        .map((group) => resolveOptionGroup(product, group))
+        .filter((group) => group !== null),
+      ...getOwnOptionGroups(draft, product),
+    ],
   }));
+}
+
+/** 把既有訂單的菜單轉回可編輯的草稿；群組全部視為品項自有，沒有共用群組。 */
+export function menuDraftFromProducts(products: MenuProduct[]): MenuDraft {
+  return {
+    products: structuredClone(products).map(({ id, name, price, optionGroups }) => ({
+      id,
+      name,
+      price,
+      overrides: Object.fromEntries(optionGroups.map((group) => [group.id, group])),
+    })),
+    sharedGroups: [],
+  };
+}
+
+/** 套用編輯結果，但鎖定的品項一律保留原內容與位置；套用範本或取代菜單時也不會被移除。 */
+export function keepLockedProducts(
+  current: MenuDraft,
+  next: MenuDraft,
+  lockedProductIds: string[],
+): MenuDraft {
+  if (lockedProductIds.length === 0) return next;
+
+  const keptProducts = current.products.flatMap((product) =>
+    lockedProductIds.includes(product.id)
+      ? [product]
+      : next.products.filter((item) => item.id === product.id),
+  );
+  const addedProducts = next.products.filter(
+    (item) => !current.products.some((product) => product.id === item.id),
+  );
+
+  return { ...next, products: [...keptProducts, ...addedProducts] };
 }
 
 /** 設定某品項對某群組的覆寫：傳 undefined 代表改回沿用共用設定。 */

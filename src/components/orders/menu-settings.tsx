@@ -10,6 +10,7 @@ import {
 } from "@/components/shared/option-controls";
 import {
   createOptionGroup,
+  getOwnOptionGroups,
   removeSharedGroup,
   resolveOptionGroup,
   setProductOverride,
@@ -134,6 +135,43 @@ export default function MenuSettings({
           </OptionFieldset>
         );
       })}
+      {/* 品項自有的群組沒有共用來源，因此不提供套用範圍，直接修改或移除 */}
+      {product &&
+        getOwnOptionGroups(draft, product).map((group) => {
+          const changeGroup = (next: OptionGroup | undefined) =>
+            onChange(setProductOverride(draft, product.id, group.id, next));
+
+          return (
+            <OptionFieldset
+              key={`${product.id}-${group.id}`}
+              isEditing
+              title={
+                <>
+                  {group.name.trim() || "未命名群組"}
+                  <Typography component="span" variant="caption" color="primary">
+                    　僅限「{product.name || "未命名品項"}」
+                  </Typography>
+                </>
+              }
+              action={
+                <OptionGroupEditor
+                  sharedGroup={group}
+                  override={undefined}
+                  productName={null}
+                  onSharedChange={changeGroup}
+                  onOverrideChange={() => {}}
+                  onRemove={() => changeGroup(undefined)}
+                />
+              }
+            >
+              <OptionValueInputs
+                group={group}
+                selectedIds={group.defaultValueIds}
+                onChange={(defaultValueIds) => changeGroup({ ...group, defaultValueIds })}
+              />
+            </OptionFieldset>
+          );
+        })}
       <Field isNote label="備註（點餐介面預覽）">
         <TextField
           disabled

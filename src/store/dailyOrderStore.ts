@@ -6,7 +6,13 @@
 
 import { create } from "zustand";
 import { dailyOrderApi, type DailyOrderApi } from "@/services/dailyOrderApi";
-import type { DailyOrder, DailyOrderInput, DailyLineInput } from "@/types/dailyOrder";
+import type {
+  DailyOrder,
+  DailyOrderInfo,
+  DailyOrderInput,
+  DailyLineInput,
+  MenuProduct,
+} from "@/types/dailyOrder";
 
 interface DailyState {
   orders: DailyOrder[];
@@ -26,6 +32,8 @@ interface DailyState {
   setStatus: (id: string, status: "closed" | "completed" | "cancelled") => Promise<boolean>;
   setPayment: (id: string, memberId: string, status: "paid" | "unpaid") => Promise<boolean>;
   updateMenuImages: (id: string, images: string[]) => Promise<boolean>;
+  updateInfo: (id: string, info: DailyOrderInfo) => Promise<boolean>;
+  updateMenu: (id: string, products: MenuProduct[]) => Promise<boolean>;
   reopen: (id: string, deadline: string) => Promise<string | null>;
   removeOrder: (id: string) => Promise<boolean>;
 }
@@ -118,6 +126,9 @@ export function createDailyOrderStore(api: DailyOrderApi = dailyOrderApi) {
         update(() => api.setPayment(id, get().currentMemberId, memberId, status)),
       updateMenuImages: (id, images) =>
         update(() => api.updateMenuImages(id, get().currentMemberId, images)),
+      updateInfo: (id, info) => update(() => api.updateInfo(id, get().currentMemberId, info)),
+      updateMenu: (id, products) =>
+        update(() => api.updateMenu(id, get().currentMemberId, products)),
       reopen: (id, deadline) => createOrder(() => api.reopen(id, get().currentMemberId, deadline)),
 
       // 刪除成功後，同時從清單與目前訂單中移除

@@ -45,6 +45,12 @@ export interface DailyOrderInput {
   menuImages?: string[];
 }
 
+/** 建立後仍可由發起人修改的基本資料。 */
+export type DailyOrderInfo = Pick<
+  DailyOrderInput,
+  "name" | "storeName" | "note" | "hostName" | "deadline"
+>;
+
 /** 參與者點一個品項時送出的內容；selections 以群組 id 對應選到的選項 id。 */
 export interface DailyLineInput extends OrderItem {
   selections: Record<string, string[]>;
