@@ -293,6 +293,42 @@ describe("日常訂購金額與業務規則", () => {
       api.create({ ...input, menuImages: ["data:image/svg+xml;base64,AAAA"] }, "host"),
     ).rejects.toThrow("只接受 JPG、PNG 或 WebP 圖片");
   });
+  test("發起人可以修改菜單照片，也可以全部移除", async () => {
+    const photo = "data:image/jpeg;base64,AAAA";
+    const { api, id } = await setup();
+
+    await api.updateMenuImages(id, "host", [photo, photo]);
+    expect((await api.get(id)).menuImages).toEqual([photo, photo]);
+
+    await api.updateMenuImages(id, "host", []);
+    expect((await api.get(id)).menuImages).toEqual([]);
+  });
+  test("非發起人不能修改菜單照片", async () => {
+    const { api, id } = await setup();
+
+    await expect(
+      api.updateMenuImages(id, "guest", ["data:image/jpeg;base64,AAAA"]),
+    ).rejects.toThrow("只有發起人可以管理訂單");
+    expect((await api.get(id)).menuImages).toBeUndefined();
+  });
+  test("已取消的訂單不能修改菜單照片", async () => {
+    const { api, id } = await setup();
+    await api.setStatus(id, "host", "cancelled");
+
+    await expect(api.updateMenuImages(id, "host", ["data:image/jpeg;base64,AAAA"])).rejects.toThrow(
+      "訂單已取消，無法修改照片",
+    );
+  });
+  test("修改菜單照片超過 3 張會被拒絕，並保留原本的照片", async () => {
+    const photo = "data:image/jpeg;base64,AAAA";
+    const { api, id } = await setup();
+    await api.updateMenuImages(id, "host", [photo]);
+
+    await expect(api.updateMenuImages(id, "host", [photo, photo, photo, photo])).rejects.toThrow(
+      "菜單照片最多 3 張",
+    );
+    expect((await api.get(id)).menuImages).toEqual([photo]);
+  });
   test("瀏覽器空間不足時顯示看得懂的訊息", async () => {
     const api = createDailyOrderApi({
       delayMs: 0,

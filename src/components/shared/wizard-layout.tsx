@@ -15,6 +15,8 @@ interface WizardLayoutProps {
   onSubmit: () => void;
   submitLabel: string;
   isSubmitting: boolean;
+  /** 步驟內容還在處理（例如壓縮照片）時，暫停「下一步」與送出。 */
+  isBusy?: boolean;
   error: ReactNode;
   preview: ReactNode;
   children: ReactNode;
@@ -29,6 +31,7 @@ export default function WizardLayout({
   onSubmit,
   submitLabel,
   isSubmitting,
+  isBusy = false,
   error,
   preview,
   children,
@@ -127,7 +130,7 @@ export default function WizardLayout({
                   取消
                 </RouteButton>
               )}
-              <Button type="submit" variant="contained" disabled={isSubmitting}>
+              <Button type="submit" variant="contained" disabled={isSubmitting || isBusy}>
                 {isLastStep ? submitLabel : "下一步"}
               </Button>
             </Box>

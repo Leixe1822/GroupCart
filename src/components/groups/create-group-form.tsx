@@ -130,6 +130,7 @@ export function CreateGroupWizard({ initialStep = 0 }: { initialStep?: number })
   // 預設不設優惠：一般團購直接確認送出即可
   const [hasDiscount, setHasDiscount] = useState(false);
   const [images, setImages] = useState<string[]>([]);
+  const [isProcessingImages, setIsProcessingImages] = useState(false);
   const [formError, setFormError] = useState("");
   const [hasSubmitted, setHasSubmitted] = useState(false);
 
@@ -241,6 +242,7 @@ export function CreateGroupWizard({ initialStep = 0 }: { initialStep?: number })
       onSubmit={() => void submit()}
       submitLabel={isLoading ? "建立中……" : "完成並建立"}
       isSubmitting={isLoading}
+      isBusy={isProcessingImages}
       error={
         message && (
           <Alert severity="error" sx={{ mt: "14px" }}>
@@ -302,7 +304,11 @@ export function CreateGroupWizard({ initialStep = 0 }: { initialStep?: number })
 
           {/* 內容是按鈕與縮圖，用 div 避免點文字時誤觸第一顆按鈕 */}
           <Field label={`商品照片（選填，最多 ${MAX_GROUP_IMAGES} 張）`} component="div">
-            <GroupImageUploader images={images} onChange={setImages} />
+            <GroupImageUploader
+              images={images}
+              onChange={setImages}
+              onBusyChange={setIsProcessingImages}
+            />
           </Field>
         </>
       )}

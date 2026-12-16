@@ -18,6 +18,7 @@ import {
 } from "@/lib/dailyOrderPresentation";
 import { formatGroupDeadline } from "@/lib/groupPresentation";
 import { useDailyOrderStore } from "@/store/dailyOrderStore";
+import MenuPhotosEditor from "./menu-photos-editor";
 import MockIdentity from "./mock-identity";
 import OrderDashboard from "./order-dashboard";
 import OrderUnavailable from "./order-unavailable";
@@ -159,6 +160,12 @@ export default function OrderManagement({ id }: { id: string }) {
               備註：{order.note}
             </Typography>
           )}
+          <MenuPhotosEditor
+            orderId={id}
+            storeName={order.storeName}
+            images={order.menuImages ?? []}
+            canEdit={status !== "cancelled"}
+          />
           <OrderDashboard
             order={order}
             isLoading={isLoading}

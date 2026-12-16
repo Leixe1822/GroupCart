@@ -27,6 +27,7 @@ export default function GroupImageUploader({
   processFile = readImageAsDataUrl,
   hasCover = true,
   maxFileBytes = MAX_IMAGE_BYTES,
+  onBusyChange,
 }: {
   images: string[];
   onChange: (images: string[]) => void;
@@ -38,11 +39,23 @@ export default function GroupImageUploader({
   hasCover?: boolean;
   /** 原始檔案大小上限；會壓縮的照片可以放寬。 */
   maxFileBytes?: number;
+  /** 照片開始讀取或壓縮時傳 true，結束（含失敗）時傳 false；呼叫端用來暫停送出，避免漏存照片。 */
+  onBusyChange?: (busy: boolean) => void;
 }) {
   const [message, setMessage] = useState("");
+  const [isProcessing, setIsProcessing] = useState(false);
 
   const remainingSlots = maxImages - images.length;
   const isFull = remainingSlots <= 0;
+
+  let addButtonLabel = "新增照片";
+  if (isProcessing) addButtonLabel = "處理中…";
+  else if (isFull) addButtonLabel = "已達上限";
+
+  function changeProcessing(isBusy: boolean) {
+    setIsProcessing(isBusy);
+    onBusyChange?.(isBusy);
+  }
 
   /** 檢查並讀取選到的檔案；不合格或超過上限的檔案會略過，並告訴使用者原因。 */
   async function addFiles(fileList: FileList | null) {
@@ -62,11 +75,14 @@ export default function GroupImageUploader({
       return fileError === null;
     });
 
+    changeProcessing(true);
     try {
       const dataUrls = await Promise.all(validFiles.map(processFile));
       onChange([...images, ...dataUrls]);
     } catch (error) {
       errors.push(error instanceof Error ? error.message : "圖片讀取失敗");
+    } finally {
+      changeProcessing(false);
     }
 
     setMessage(errors.join("；"));
@@ -143,7 +159,7 @@ export default function GroupImageUploader({
         <Button
           component="label"
           variant="outlined"
-          disabled={isFull}
+          disabled={isFull || isProcessing}
           startIcon={<AddPhotoAlternateRounded />}
           sx={{
             height: THUMBNAIL_SIZE,
@@ -154,7 +170,7 @@ export default function GroupImageUploader({
             "& .MuiButton-startIcon": { m: 0 },
           }}
         >
-          {isFull ? "已達上限" : "新增照片"}
+          {addButtonLabel}
           <input
             hidden
             type="file"

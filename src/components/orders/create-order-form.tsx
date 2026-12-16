@@ -105,6 +105,7 @@ export function CreateOrderWizard({
   const [menu, setMenu] = useState(() => createInitialMenu(initialCategory));
   const [isMenuEdited, setIsMenuEdited] = useState(false);
   const [menuImages, setMenuImages] = useState<string[]>([]);
+  const [isProcessingImages, setIsProcessingImages] = useState(false);
   const [formError, setFormError] = useState("");
   const [hasSubmitted, setHasSubmitted] = useState(false);
 
@@ -162,6 +163,7 @@ export function CreateOrderWizard({
       onSubmit={() => void submit()}
       submitLabel={isLoading ? "建立中……" : "完成並建立"}
       isSubmitting={isLoading}
+      isBusy={isProcessingImages}
       error={
         message && (
           <Alert severity="error" sx={{ mt: "14px" }}>
@@ -244,6 +246,7 @@ export function CreateOrderWizard({
               processFile={compressImage}
               hasCover={false}
               maxFileBytes={MAX_MENU_SOURCE_BYTES}
+              onBusyChange={setIsProcessingImages}
             />
           </Field>
         </>

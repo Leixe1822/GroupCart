@@ -26,6 +26,7 @@ type Operation =
   | "cancelLine"
   | "close"
   | "payment"
+  | "menuImages"
   | "reopen"
   | "remove";
 
@@ -268,6 +269,18 @@ export function createDailyOrderApi({
       const member = order.participants.find((member) => member.id === memberId);
       if (!member) throw new Error("參與者不存在");
       member.paymentStatus = status;
+      commit(order);
+
+      return order;
+    },
+    /** 發起人更新菜單照片；整批取代原本的照片，截止或完成後仍可修改。 */
+    async updateMenuImages(id: string, actorId: string, images: string[]) {
+      const validImages = parseInput(dailyOrderInputSchema.shape.menuImages, images);
+      await prepare("menuImages");
+      const order = getOrder(id);
+      assertDailyHost(order, actorId);
+      if (order.status === "cancelled") throw new Error("訂單已取消，無法修改照片");
+      order.menuImages = validImages;
       commit(order);
 
       return order;

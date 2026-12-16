@@ -25,6 +25,7 @@ interface DailyState {
   cancelLine: (id: string, lineId: string) => Promise<boolean>;
   setStatus: (id: string, status: "closed" | "completed" | "cancelled") => Promise<boolean>;
   setPayment: (id: string, memberId: string, status: "paid" | "unpaid") => Promise<boolean>;
+  updateMenuImages: (id: string, images: string[]) => Promise<boolean>;
   reopen: (id: string, deadline: string) => Promise<string | null>;
   removeOrder: (id: string) => Promise<boolean>;
 }
@@ -115,6 +116,8 @@ export function createDailyOrderStore(api: DailyOrderApi = dailyOrderApi) {
       setStatus: (id, status) => update(() => api.setStatus(id, get().currentMemberId, status)),
       setPayment: (id, memberId, status) =>
         update(() => api.setPayment(id, get().currentMemberId, memberId, status)),
+      updateMenuImages: (id, images) =>
+        update(() => api.updateMenuImages(id, get().currentMemberId, images)),
       reopen: (id, deadline) => createOrder(() => api.reopen(id, get().currentMemberId, deadline)),
 
       // 刪除成功後，同時從清單與目前訂單中移除
