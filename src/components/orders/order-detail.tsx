@@ -28,6 +28,7 @@ import OrderCheckout, { type CartItemView } from "./order-checkout";
 import OrderMenuForm from "./order-menu-form";
 import OrderUnavailable from "./order-unavailable";
 import { useOrder } from "./use-order";
+import MenuPhotos from "./menu-photos";
 
 interface CartItem extends DailyLineInput {
   key: string;
@@ -145,6 +146,9 @@ export function ParticipantOrder({
           <Typography color="textSecondary" sx={{ mb: "15px" }}>
             備註：{order.note}
           </Typography>
+        )}
+        {order.menuImages && order.menuImages.length > 0 && (
+          <MenuPhotos images={order.menuImages} storeName={order.storeName} />
         )}
         {notice && (
           <Alert severity="success" sx={{ mb: "15px" }} onClose={() => setNotice("")}>

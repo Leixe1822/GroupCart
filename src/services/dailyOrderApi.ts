@@ -56,6 +56,17 @@ export function createDailyOrderApi({
     database = saved ? parseInput(dailyDatabaseSchema, JSON.parse(saved)) : [];
   }
 
+  /** 寫入 localStorage；空間不足（多半是照片太多）時改成看得懂的訊息。 */
+  function writeStorage(next: DailyOrder[]) {
+    try {
+      storage?.write(JSON.stringify(next));
+    } catch (error) {
+      if (error instanceof DOMException && error.name === "QuotaExceededError")
+        throw new Error("瀏覽器儲存空間不足，請減少菜單照片或刪除舊訂單");
+      throw error;
+    }
+  }
+
   // 回傳複本，避免外部修改到內部資料
   const snapshot = () => structuredClone(database);
 
@@ -66,7 +77,7 @@ export function createDailyOrderApi({
     const next = database.some((item) => item.id === order.id)
       ? database.map((item) => (item.id === order.id ? order : item))
       : [...database, order];
-    storage?.write(JSON.stringify(next));
+    writeStorage(next);
     database = structuredClone(next);
 
     return snapshot();
@@ -291,7 +302,7 @@ export function createDailyOrderApi({
       if (!isEnded) throw new Error("只能刪除已結束的訂單，請先截止或取消");
 
       const next = database.filter((item) => item.id !== id);
-      storage?.write(JSON.stringify(next));
+      writeStorage(next);
       database = next;
     },
   };

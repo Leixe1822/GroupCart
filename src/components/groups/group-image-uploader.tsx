@@ -1,7 +1,8 @@
 "use client";
 
 /**
- * 建立團購時上傳商品照片：最多 5 張，可預覽與移除，第一張當作封面。
+ * 上傳照片：可預覽與移除。團購商品照片（5 張，第一張為封面）與
+ * 日常訂單菜單照片（3 張，先壓縮）共用這個元件。
  */
 
 import { useState } from "react";
@@ -13,6 +14,7 @@ import {
   ALLOWED_IMAGE_TYPES,
   getImageFileError,
   MAX_GROUP_IMAGES,
+  MAX_IMAGE_BYTES,
   readImageAsDataUrl,
 } from "@/lib/groupImages";
 
@@ -21,13 +23,25 @@ const THUMBNAIL_SIZE = 96;
 export default function GroupImageUploader({
   images,
   onChange,
+  maxImages = MAX_GROUP_IMAGES,
+  processFile = readImageAsDataUrl,
+  hasCover = true,
+  maxFileBytes = MAX_IMAGE_BYTES,
 }: {
   images: string[];
   onChange: (images: string[]) => void;
+  /** 張數上限。 */
+  maxImages?: number;
+  /** 把檔案轉成要存的字串；菜單照片傳入壓縮函式。 */
+  processFile?: (file: Blob) => Promise<string>;
+  /** 是否把第一張標成封面。 */
+  hasCover?: boolean;
+  /** 原始檔案大小上限；會壓縮的照片可以放寬。 */
+  maxFileBytes?: number;
 }) {
   const [message, setMessage] = useState("");
 
-  const remainingSlots = MAX_GROUP_IMAGES - images.length;
+  const remainingSlots = maxImages - images.length;
   const isFull = remainingSlots <= 0;
 
   /** 檢查並讀取選到的檔案；不合格或超過上限的檔案會略過，並告訴使用者原因。 */
@@ -38,18 +52,18 @@ export default function GroupImageUploader({
     const errors: string[] = [];
 
     if (files.length > remainingSlots) {
-      errors.push(`最多 ${MAX_GROUP_IMAGES} 張，已略過多出的 ${files.length - remainingSlots} 張`);
+      errors.push(`最多 ${maxImages} 張，已略過多出的 ${files.length - remainingSlots} 張`);
     }
 
     const validFiles = files.slice(0, remainingSlots).filter((file) => {
-      const fileError = getImageFileError(file);
+      const fileError = getImageFileError(file, maxFileBytes);
       if (fileError) errors.push(`${file.name}：${fileError}`);
 
       return fileError === null;
     });
 
     try {
-      const dataUrls = await Promise.all(validFiles.map(readImageAsDataUrl));
+      const dataUrls = await Promise.all(validFiles.map(processFile));
       onChange([...images, ...dataUrls]);
     } catch (error) {
       errors.push(error instanceof Error ? error.message : "圖片讀取失敗");
@@ -87,7 +101,7 @@ export default function GroupImageUploader({
               style={{ objectFit: "cover" }}
             />
 
-            {index === 0 && (
+            {hasCover && index === 0 && (
               <Box
                 component="span"
                 sx={{
@@ -156,7 +170,8 @@ export default function GroupImageUploader({
       </Box>
 
       <Typography variant="caption" color="textSecondary" component="p" sx={{ mt: "8px" }}>
-        {images.length}／{MAX_GROUP_IMAGES} 張・JPG、PNG 或 WebP，每張 2 MB 以內，第一張為封面
+        {images.length}／{maxImages} 張・JPG、PNG 或 WebP，每張 {maxFileBytes / 1024 / 1024} MB 以內
+        {hasCover ? "，第一張為封面" : ""}
       </Typography>
 
       {message && (

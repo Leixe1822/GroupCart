@@ -26,6 +26,8 @@ import { useDailyOrderStore } from "@/store/dailyOrderStore";
 import type { DailyCategory } from "@/types/dailyOrder";
 import type { MenuDraft } from "@/types/menuTemplate";
 import MenuEditor from "./menu-editor";
+import GroupImageUploader from "@/components/groups/group-image-uploader";
+import { compressImage, MAX_MENU_IMAGES, MAX_MENU_SOURCE_BYTES } from "@/lib/groupImages";
 
 const steps = ["基本資料", "菜單設定", "確認並建立"];
 
@@ -102,6 +104,7 @@ export function CreateOrderWizard({
   }));
   const [menu, setMenu] = useState(() => createInitialMenu(initialCategory));
   const [isMenuEdited, setIsMenuEdited] = useState(false);
+  const [menuImages, setMenuImages] = useState<string[]>([]);
   const [formError, setFormError] = useState("");
   const [hasSubmitted, setHasSubmitted] = useState(false);
 
@@ -140,6 +143,7 @@ export function CreateOrderWizard({
       ...info,
       deadline: new Date(info.deadline).toISOString(),
       products: resolveMenuProducts(menu),
+      menuImages,
     });
     if (id) router.push(`/orders/${id}/manage`);
   }
@@ -228,6 +232,18 @@ export function CreateOrderWizard({
               minRows={3}
               value={info.note}
               onChange={(event) => setInfo({ ...info, note: event.target.value })}
+            />
+          </Field>
+
+          {/* 內容是按鈕與縮圖，用 div 避免點文字時誤觸按鈕 */}
+          <Field label={`菜單照片（選填，最多 ${MAX_MENU_IMAGES} 張）`} component="div">
+            <GroupImageUploader
+              images={menuImages}
+              onChange={setMenuImages}
+              maxImages={MAX_MENU_IMAGES}
+              processFile={compressImage}
+              hasCover={false}
+              maxFileBytes={MAX_MENU_SOURCE_BYTES}
             />
           </Field>
         </>

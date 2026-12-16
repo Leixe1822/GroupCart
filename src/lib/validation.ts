@@ -120,7 +120,8 @@ const IMAGE_DATA_URL_PATTERN = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/
 // base64 編碼後的長度約為原檔的 4/3 倍，另外保留開頭格式字串的空間
 const MAX_IMAGE_DATA_URL_LENGTH = Math.ceil((MAX_IMAGE_BYTES * 4) / 3) + 64;
 
-const groupImageSchema = z
+/** 圖片 data URL：只接受 JPG、PNG、WebP，團購照片與菜單照片共用。 */
+export const imageDataUrlSchema = z
   .string({ error: "圖片格式不正確" })
   .max(MAX_IMAGE_DATA_URL_LENGTH, "每張圖片不可超過 2 MB")
   .regex(IMAGE_DATA_URL_PATTERN, "只接受 JPG、PNG 或 WebP 圖片");
@@ -140,7 +141,7 @@ export const createGroupSchema = z
       shippingFee: moneySchema,
       shippingAllocation: z.enum(["ratio", "equal"], { error: "運費分攤方式無效" }).optional(),
       images: z
-        .array(groupImageSchema, { error: "圖片清單必須是陣列" })
+        .array(imageDataUrlSchema, { error: "圖片清單必須是陣列" })
         .max(MAX_GROUP_IMAGES, `最多上傳 ${MAX_GROUP_IMAGES} 張照片`)
         .optional(),
     },

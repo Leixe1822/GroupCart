@@ -4,6 +4,8 @@
 
 import { z } from "zod";
 import { isDeadlineReached } from "./orderValidation";
+import { MAX_MENU_IMAGES } from "./groupImages";
+import { imageDataUrlSchema } from "./validation";
 import type { DailyLine, DailyLineInput, DailyOrder, MenuProduct } from "@/types/dailyOrder";
 
 // ---- 共用欄位規則 ----
@@ -58,6 +60,10 @@ export const dailyOrderInputSchema = z.object({
     )
     .min(1, "至少需要一個菜單品項")
     .refine(uniqueIds, "品項代碼不可重複"),
+  menuImages: z
+    .array(imageDataUrlSchema, { error: "圖片清單必須是陣列" })
+    .max(MAX_MENU_IMAGES, `菜單照片最多 ${MAX_MENU_IMAGES} 張`)
+    .optional(),
 });
 
 /** 參與者點一個品項時的輸入格式。 */

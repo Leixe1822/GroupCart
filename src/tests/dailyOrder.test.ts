@@ -279,6 +279,33 @@ describe("日常訂購金額與業務規則", () => {
       "訂單已取消",
     );
   });
+  test("菜單照片最多 3 張，只接受 JPG／PNG／WebP", async () => {
+    const photo = "data:image/jpeg;base64,AAAA";
+    const { api } = await setup();
+
+    const order = await api.create({ ...input, menuImages: [photo, photo] }, "host");
+    expect((await api.get(order.id)).menuImages).toHaveLength(2);
+
+    await expect(
+      api.create({ ...input, menuImages: [photo, photo, photo, photo] }, "host"),
+    ).rejects.toThrow("菜單照片最多 3 張");
+    await expect(
+      api.create({ ...input, menuImages: ["data:image/svg+xml;base64,AAAA"] }, "host"),
+    ).rejects.toThrow("只接受 JPG、PNG 或 WebP 圖片");
+  });
+  test("瀏覽器空間不足時顯示看得懂的訊息", async () => {
+    const api = createDailyOrderApi({
+      delayMs: 0,
+      now: () => now,
+      storage: {
+        read: () => null,
+        write: () => {
+          throw new DOMException("quota", "QuotaExceededError");
+        },
+      },
+    });
+    await expect(api.create(input, "host")).rejects.toThrow("瀏覽器儲存空間不足");
+  });
   test("寫入操作回傳值不能污染 API 資料", async () => {
     const { api, id } = await setup();
     const returned = await api.saveLine(id, "guest", line);

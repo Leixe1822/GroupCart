@@ -39,6 +39,8 @@ export interface DailyOrderInput {
   deadline: string;
   note: string;
   products: MenuProduct[];
+  /** 菜單照片（data URL，最多 3 張）；讓同事對照實體菜單。 */
+  menuImages?: string[];
 }
 
 /** 參與者點一個品項時送出的內容；selections 以群組 id 對應選到的選項 id。 */
