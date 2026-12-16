@@ -4,6 +4,12 @@
 
 > 目前為前端面試 MVP：資料存在瀏覽器（Mock API），沒有登入、後端、跨裝置同步與金流。
 
+## 線上展示
+
+- 網站：https://groupcart-kappa.vercel.app
+- 操作影片（3 分 30 秒）：https://drive.google.com/file/d/1oBZG8l7D9zTLx_G1PbPC-LyQjeso_Dea/view?usp=sharing
+- 日常訂單存在瀏覽器 localStorage，可用頁面底部的「模擬操作身分」切換發起人與同事。
+
 ## 技術棧
 
 | 類別 | 工具 | 用途 |
