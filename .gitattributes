@@ -1,2 +1,4 @@
-design-reference/** linguist-documentation
+# 設計參考與文件不列入 GitHub 語言統計
+design-reference/** linguist-vendored
+design-reference/**/*.html linguist-vendored linguist-detectable=false
 docs/** linguist-documentation
