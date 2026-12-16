@@ -24,7 +24,7 @@ import DiscountRuleFields, { shippingAllocationOptions } from "./discount-rule-f
 import { MAX_GROUP_IMAGES } from "@/lib/groupImages";
 import GroupImageUploader from "./group-image-uploader";
 
-const steps = ["基本資料", "商品設定", "優惠（選填）及確認"];
+const steps = ["基本資料", "商品設定", "優惠及確認"];
 
 /** 一般商品預設的數量上限，發起人可自行修改。 */
 const DEFAULT_MAX_QUANTITY = 99;

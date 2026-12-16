@@ -61,7 +61,9 @@ export default function ListRow({
             display: "flex",
             alignItems: "center",
             justifyContent: "flex-end",
+            flexWrap: { xs: "wrap", sm: "nowrap" },
             gap: "12px",
+            rowGap: "8px",
             flexShrink: 0,
             width: { xs: isInline ? "auto" : "100%", sm: "auto" },
           }}

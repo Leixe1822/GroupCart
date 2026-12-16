@@ -44,26 +44,41 @@ export default function OrderRow({
       title={`${order.name}｜${order.storeName}`}
       subtitle={`${order.participants.length} 人參與・${countActiveUnits(order.lines)} 件・${formatGroupDeadline(order.deadline)} 截單`}
     >
-      <StatusTag tone={status === "open" ? "success" : "neutral"}>
-        {orderStatusLabels[status]}
-      </StatusTag>
-      <Box component="b" sx={{ whiteSpace: "nowrap" }}>
-        {formatMoney(totalDailyLines(order.lines))}
-      </Box>
-      <RouteButton
-        href={href}
-        variant="outlined"
-        size="small"
-        aria-label={`查看訂單：${order.name}`}
+      <Box
+        sx={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: "12px",
+          flex: { xs: "1 1 auto", sm: "0 0 auto" },
+        }}
       >
-        查看
-      </RouteButton>
-      {isHistory && isHost && (
-        <>
-          <ReopenOrderButton orderId={order.id} size="small" />
-          <DeleteOrderButton orderId={order.id} orderName={order.name} />
-        </>
-      )}
+        <StatusTag tone={status === "open" ? "success" : "neutral"}>
+          {orderStatusLabels[status]}
+        </StatusTag>
+        <Box
+          component="b"
+          sx={{ minWidth: { xs: 0, sm: 72 }, textAlign: "right", whiteSpace: "nowrap" }}
+        >
+          {formatMoney(totalDailyLines(order.lines))}
+        </Box>
+      </Box>
+      <Box sx={{ display: "flex", gap: "12px", justifyContent: "flex-end", ml: "auto" }}>
+        <RouteButton
+          href={href}
+          variant="outlined"
+          size="small"
+          aria-label={`查看訂單：${order.name}`}
+        >
+          查看
+        </RouteButton>
+        {isHistory && isHost && (
+          <>
+            <ReopenOrderButton orderId={order.id} size="small" />
+            <DeleteOrderButton orderId={order.id} orderName={order.name} />
+          </>
+        )}
+      </Box>
     </ListRow>
   );
 }

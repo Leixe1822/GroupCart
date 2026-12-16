@@ -25,7 +25,7 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
       sx={{
         maxWidth: 1100,
         mx: "auto",
-        mt: { xs: pathname === "/orders" ? 0 : "26px", md: "26px" },
+        mt: { xs: 0, md: "26px" },
         display: "grid",
         gap: "22px",
         gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "188px minmax(0, 1fr)" },
@@ -41,7 +41,7 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
           borderRadius: "14px",
           height: "max-content",
           minWidth: 0,
-          display: { xs: pathname === "/orders" ? "none" : "flex", md: "block" },
+          display: { xs: "none", md: "block" },
           gap: "4px",
           overflowX: "auto",
           p: { xs: "6px", md: "16px" },

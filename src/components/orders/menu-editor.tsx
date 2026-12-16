@@ -112,6 +112,7 @@ export default function MenuEditor({
       <Button
         variant="outlined"
         size="small"
+        sx={{ mt: "14px" }}
         onClick={() => onChange({ ...draft, products: [...draft.products, createDraftProduct()] })}
       >
         ＋ 新增品項
