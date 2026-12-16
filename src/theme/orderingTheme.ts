@@ -90,7 +90,7 @@ const orderingTheme = createTheme({
         text: {
           minHeight: 0,
           padding: "6px 0",
-          "&:hover": { backgroundColor: "transparent", textDecoration: "underline" },
+          "&:hover": { backgroundColor: "transparent", textDecoration: "none", opacity: 0.75 },
         },
         endIcon: { marginLeft: 3, marginRight: -2, "& > *:nth-of-type(1)": { fontSize: 16 } },
         sizeSmall: { minHeight: 32, padding: "5px 11px", fontSize: 13 },

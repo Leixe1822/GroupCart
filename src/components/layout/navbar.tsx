@@ -94,6 +94,7 @@ export default function Navbar() {
                         color: "primary.dark",
                         borderBottom: "2px solid",
                         borderColor: isActive ? "primary.dark" : "transparent",
+                        "&:hover": { borderColor: isActive ? "primary.dark" : "divider" },
                       }),
                 }}
               >
@@ -149,7 +150,11 @@ export default function Navbar() {
                     : undefined
                 }
                 onClick={() => setIsMenuOpen(false)}
-                sx={{ justifyContent: "flex-start", minHeight: 44 }}
+                sx={{
+                  justifyContent: "flex-start",
+                  minHeight: 44,
+                  "&:hover": { textDecoration: "none" },
+                }}
               >
                 {label}
               </Button>
